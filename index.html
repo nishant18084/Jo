@@ -1,35 +1,127 @@
 <!DOCTYPE html>
-<html>
+<html lang="hi">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Jo Database Form</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jo - Login & Create Account</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { background: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 360px; }
+    h2 { margin-top: 0; text-align: center; color: #1c1e21; }
+    input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+    button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    button:hover { background: #1557b0; }
+    .toggle-link { display: block; text-align: center; color: #1a73e8; margin-top: 14px; font-size: 14px; cursor: pointer; text-decoration: underline; }
+    .hidden { display: none; }
+    #msg { text-align: center; margin-top: 12px; font-size: 14px; font-weight: bold; color: #333; }
+    .logout-btn { background: #d93025; }
+    .logout-btn:hover { background: #a50e0e; }
+  </style>
 </head>
 <body>
-  <h3>Add Data to Sheet</h3>
-  <input id="id" placeholder="ID"><br><br>
-  <input id="name" placeholder="Name"><br><br>
-  <input id="email" placeholder="Email"><br><br>
-  <button onclick="sendData()">Save</button>
-  <p id="status"></p>
+
+  <div class="card">
+    <!-- LOGIN FORM -->
+    <div id="loginBox">
+      <h2>Login</h2>
+      <input type="email" id="loginEmail" placeholder="Email daalein" required>
+      <input type="password" id="loginPass" placeholder="Password daalein" required>
+      <button onclick="loginUser()">Login</button>
+      <span class="toggle-link" onclick="toggleForm()">Naya Account Banayein (Create Account)</span>
+    </div>
+
+    <!-- CREATE ACCOUNT FORM -->
+    <div id="signupBox" class="hidden">
+      <h2>Create Account</h2>
+      <input type="text" id="signName" placeholder="Apna Poora Naam" required>
+      <input type="email" id="signEmail" placeholder="Email daalein" required>
+      <input type="password" id="signPass" placeholder="Naya Password banayein" required>
+      <button onclick="signupUser()">Create Account</button>
+      <span class="toggle-link" onclick="toggleForm()">Pehle se account hai? Login karein</span>
+    </div>
+
+    <!-- WELCOME DASHBOARD -->
+    <div id="dashboard" class="hidden">
+      <h2 id="welcomeText">Welcome!</h2>
+      <p style="text-align:center; color:#555;">Aapka account successfully connect ho gaya hai.</p>
+      <button class="logout-btn" onclick="logoutUser()">Logout</button>
+    </div>
+
+    <p id="msg"></p>
+  </div>
 
   <script>
-    const API_URL = "YAHAN_APNA_WEB_APP_URL_PASTE_KAREIN";
+    // APNA /exec WALA WEB APP URL YAHAN PASTE KAREIN
+    const API_URL = "https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
 
-    function sendData() {
-      document.getElementById("status").innerText = "Saving...";
-      fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          ID: document.getElementById("id").value,
-          Name: document.getElementById("name").value,
-          Email: document.getElementById("email").value
+    function toggleForm() {
+      document.getElementById("loginBox").classList.toggle("hidden");
+      document.getElementById("signupBox").classList.toggle("hidden");
+      document.getElementById("msg").innerText = "";
+    }
+
+    function signupUser() {
+      const name = encodeURIComponent(document.getElementById("signName").value.trim());
+      const email = encodeURIComponent(document.getElementById("signEmail").value.trim());
+      const pass = encodeURIComponent(document.getElementById("signPass").value.trim());
+
+      if (!name || !email || !pass) {
+        document.getElementById("msg").innerText = "Saari details bharna zaroori hai!";
+        return;
+      }
+
+      document.getElementById("msg").innerText = "Account ban raha hai...";
+      fetch(`${API_URL}?action=signup&name=${name}&email=${email}&password=${pass}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("msg").innerText = data.message;
+          if (data.status === "success") {
+            setTimeout(() => {
+              toggleForm();
+              document.getElementById("msg").innerText = "Account ban gaya! Ab Login karein.";
+            }, 1000);
+          }
         })
-      })
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById("status").innerText = "Saved!";
-      });
+        .catch(() => {
+          document.getElementById("msg").innerText = "Connection error! API_URL check karein.";
+        });
+    }
+
+    function loginUser() {
+      const email = encodeURIComponent(document.getElementById("loginEmail").value.trim());
+      const pass = encodeURIComponent(document.getElementById("loginPass").value.trim());
+
+      if (!email || !pass) {
+        document.getElementById("msg").innerText = "Email aur Password dono daalein!";
+        return;
+      }
+
+      document.getElementById("msg").innerText = "Checking...";
+      fetch(`${API_URL}?action=login&email=${email}&password=${pass}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "success") {
+            document.getElementById("loginBox").classList.add("hidden");
+            document.getElementById("dashboard").classList.remove("hidden");
+            document.getElementById("welcomeText").innerText = "Welcome, " + data.name + "!";
+            document.getElementById("msg").innerText = "";
+          } else {
+            document.getElementById("msg").innerText = data.message;
+          }
+        })
+        .catch(() => {
+          document.getElementById("msg").innerText = "Connection error! API_URL check karein.";
+        });
+    }
+
+    function logoutUser() {
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+      document.getElementById("loginPass").value = "";
+      document.getElementById("msg").innerText = "Logged out!";
     }
   </script>
+
 </body>
 </html>
