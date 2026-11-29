@@ -1,396 +1,121 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jo - 100+ Games Arcade</title>
-  <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { background: #f0f2f5; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding: 12px; }
-    .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 100%; max-width: 520px; margin-top: 10px; }
-    h2, h3 { margin: 0 0 10px 0; text-align: center; color: #1c1e21; }
-    .notice-bar { background: #e8f0fe; color: #1967d2; padding: 8px 10px; border-radius: 6px; font-size: 13px; text-align: center; margin-bottom: 12px; font-weight: bold; }
-    input, select { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-    button { width: 100%; padding: 11px; background: #1a73e8; color: white; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 8px; }
-    .toggle-link { display: block; text-align: center; color: #1a73e8; margin-top: 12px; font-size: 14px; cursor: pointer; text-decoration: underline; }
-    .hidden { display: none !important; }
-    #msg { text-align: center; margin-top: 10px; font-size: 14px; font-weight: bold; color: #333; }
-    .logout-btn { background: #d93025; margin-top: 14px; }
-    .save-btn { background: #188038; }
-    .badge { background: #fbbc04; color: #000; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-    .control-box { background: #f8f9fa; border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-top: 12px; }
-    
-    .stats-bar { display: flex; justify-content: space-between; background: #1a73e8; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; margin: 10px 0; }
-    .game-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 360px; overflow-y: auto; padding: 4px; border: 1px solid #eee; border-radius: 8px; }
-    .game-tile { background: #f8f9fa; border: 1px solid #ddd; border-radius: 8px; padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.15s; }
-    .game-tile:hover { background: #e8f0fe; border-color: #1a73e8; }
-    .game-num { font-size: 11px; color: #666; font-weight: bold; }
-    .game-title { font-size: 12px; font-weight: bold; color: #1c1e21; margin-top: 4px; }
-    .game-tag { font-size: 10px; background: #e0e0e0; padding: 2px 5px; border-radius: 4px; display: inline-block; margin-top: 4px; }
-
-    .arena { background: #111827; color: #fff; padding: 16px; border-radius: 10px; text-align: center; margin-top: 10px; min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-    .target-btn { width: 80px; height: 80px; border-radius: 50%; background: #ef4444; color: #fff; font-size: 18px; border: 3px solid #fff; margin: 12px auto; }
-    .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 10px; }
-    .opt-btn { background: #2563eb; padding: 12px; font-size: 16px; margin: 0; }
-    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; margin-top: 10px; }
-    .mem-card { background: #374151; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; border-radius: 6px; cursor: pointer; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jo Arcade</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f0f2f5;display:flex;justify-content:center;padding:12px;margin:0}
+.card{background:#fff;padding:18px;border-radius:12px;width:100%;max-width:480px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+input,select,button{width:100%;padding:10px;margin:6px 0;border-radius:6px;border:1px solid #ccc;font-size:14px}
+button{background:#1a73e8;color:#fff;border:none;font-weight:bold;cursor:pointer}
+.link{display:block;text-align:center;color:#1a73e8;margin-top:10px;cursor:pointer;text-decoration:underline}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:300px;overflow-y:auto;margin-top:8px}
+.tile{background:#f8f9fa;border:1px solid #ddd;border-radius:6px;padding:8px 4px;text-align:center;font-size:12px;cursor:pointer}
+.arena{background:#111827;color:#fff;padding:15px;border-radius:8px;text-align:center;margin-top:8px}
+</style>
 </head>
 <body>
+<div class="card">
+  <div id="notice" style="background:#e8f0fe;color:#1967d2;padding:8px;border-radius:6px;text-align:center;font-weight:bold;margin-bottom:8px">Welcome to Jo!</div>
 
-  <div class="card">
-    <div id="siteNotice" class="notice-bar">Welcome to Jo 100+ Games Arcade!</div>
-
-    <div id="maintenanceScreen" class="hidden">
-      <h2 style="color:#d93025;">Website Under Maintenance</h2>
-      <p style="text-align:center; color:#555;">Abhi update chal raha hai. Kripya thodi der baad aayein.</p>
-      <span class="toggle-link" onclick="showMasterLogin()">Master Admin Login</span>
-    </div>
-
-    <div id="loginBox">
-      <h2 id="siteHeading">Login</h2>
-      <input type="text" id="loginEmail" placeholder="Email ya Master User ID">
-      <input type="password" id="loginPass" placeholder="Password daalein">
-      <button onclick="loginUser()">Login</button>
-      <span id="signupLink" class="toggle-link" onclick="toggleForm()">Naya Account Banayein (Create Account)</span>
-    </div>
-
-    <div id="signupBox" class="hidden">
-      <h2>Create Account</h2>
-      <input type="text" id="signName" placeholder="Poora Naam">
-      <input type="email" id="signEmail" placeholder="Email daalein">
-      <input type="password" id="signPass" placeholder="Password banayein">
-      <button onclick="signupUser()">Create Account</button>
-      <span class="toggle-link" onclick="toggleForm()">Pehle se account hai? Login karein</span>
-    </div>
-
-    <div id="dashboard" class="hidden">
-      <h2 id="welcomeText">Welcome!</h2>
-      <div style="text-align:center;"><span id="roleBadge" class="badge">PLAYER</span></div>
-
-      <div id="userPanel">
-        <div class="stats-bar">
-          <span>Total Games: <span id="totalGamesCount">108</span></span>
-          <span>My Coins: <span id="userCoins">0</span></span>
-        </div>
-
-        <div id="gameLobby">
-          <input type="text" id="searchGame" placeholder="Search 108 Games (Tap, Math, Memory, Color, Flash, Number)..." onkeyup="filterGames()">
-          <div id="gameGrid" class="game-grid"></div>
-        </div>
-
-        <div id="playScreen" class="hidden">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-            <strong id="activeGameTitle">Game #1</strong>
-            <button onclick="closeGame()" style="width:auto; padding:6px 12px; background:#6b7280; margin:0; font-size:12px;">Back to Games</button>
-          </div>
-          <div id="arena" class="arena"></div>
-        </div>
-      </div>
-
-      <div id="masterPanel" class="hidden">
-        <div class="control-box">
-          <h4 style="margin-top:0;">Master Website & Game Controls</h4>
-          <label style="font-size:12px;">Website Notice Text:</label>
-          <input type="text" id="ctrlNotice">
-
-          <label style="font-size:12px;">Website Status:</label>
-          <select id="ctrlStatus">
-            <option value="open">Website ON (Sabke liye khuli)</option>
-            <option value="closed">Maintenance Mode (Band)</option>
-          </select>
-
-          <label style="font-size:12px;">Sign Up Status:</label>
-          <select id="ctrlSignup">
-            <option value="allow">Sign Up ON</option>
-            <option value="block">Sign Up OFF</option>
-          </select>
-
-          <label style="font-size:12px;">Games Arcade Status:</label>
-          <select id="ctrlGames">
-            <option value="on">All 108 Games ON</option>
-            <option value="off">Games Locked (Maintenance)</option>
-          </select>
-
-          <button class="save-btn" onclick="saveMasterControls()">Settings Apply Karein</button>
-          <button onclick="previewGamesAsMaster()" style="background:#1a73e8;">Test Play All 108 Games</button>
-        </div>
-      </div>
-
-      <button class="logout-btn" onclick="logoutUser()">Logout</button>
-    </div>
-
-    <p id="msg"></p>
+  <div id="loginBox">
+    <h2 style="text-align:center">Login</h2>
+    <input id="lId" placeholder="Email ya Master ID">
+    <input id="lPass" type="password" placeholder="Password">
+    <button onclick="doLogin()">Login</button>
+    <span class="link" onclick="showBox('signBox')">Naya Account Banayein (Create Account)</span>
   </div>
 
-  <script>
-    // APNA PURANA /exec URL YAHAN PASTE KAREIN
-    const API_URL = "https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
+  <div id="signBox" class="hidden">
+    <h2 style="text-align:center">Create Account</h2>
+    <input id="sName" placeholder="Poora Naam">
+    <input id="sEmail" type="email" placeholder="Email">
+    <input id="sPass" type="password" placeholder="Password">
+    <button onclick="doSign()">Create Account</button>
+    <span class="link" onclick="showBox('loginBox')">Pehle se account hai? Login karein</span>
+  </div>
 
-    // MASTER ACCOUNT (vich62097)
-    const MASTER_ID = "vich62097";
-    const MASTER_PASS = "vich62097";
+  <div id="dash" class="hidden">
+    <h2 id="wTxt" style="text-align:center">Welcome!</h2>
+    <div id="uPanel">
+      <div style="background:#1a73e8;color:#fff;padding:8px;border-radius:6px;display:flex;justify-content:space-between;font-weight:bold">
+        <span>Games: 108</span><span>Coins: <b id="uCoins">0</b></span>
+      </div>
+      <div id="lobby">
+        <input id="qBox" placeholder="Search 108 Games..." onkeyup="drawG()">
+        <div id="gGrid" class="grid"></div>
+      </div>
+      <div id="playBox" class="hidden">
+        <button onclick="backG()" style="background:#6b7280">Back to Games</button>
+        <div id="arena" class="arena"></div>
+      </div>
+    </div>
 
-    let coins = parseInt(localStorage.getItem("jo_coins") || "0");
-    let gameTimer = null;
+    <div id="mPanel" class="hidden" style="background:#f8f9fa;padding:10px;border-radius:8px;border:1px solid #ddd">
+      <h3>Master Control (vich62097)</h3>
+      <input id="cNotice" placeholder="Notice">
+      <select id="cGame"><option value="on">108 Games ON</option><option value="off">Games Lock</option></select>
+      <button onclick="saveCtrl()" style="background:#188038">Save Settings</button>
+      <button onclick="document.getElementById('uPanel').classList.remove('hidden');drawG()">Play All 108 Games</button>
+    </div>
+    <button onclick="showBox('loginBox')" style="background:#d93025;margin-top:12px">Logout</button>
+  </div>
+  <p id="msg" style="text-align:center;font-weight:bold"></p>
+</div>
 
-    const ALL_GAMES = [];
-    const engines = [
-      { type: "tap", name: "Turbo Tap", tag: "Reflex" },
-      { type: "math", name: "Math Blitz", tag: "Brain" },
-      { type: "guess", name: "Number Hunt", tag: "Luck" },
-      { type: "color", name: "Color Trap", tag: "Focus" },
-      { type: "react", name: "Flash Reflex", tag: "Speed" },
-      { type: "memory", name: "Pair Flip", tag: "Memory" }
-    ];
-    const themes = ["Classic", "Pro", "Neon", "Fire", "Ice", "Thunder", "Ninja", "Space", "Gold", "Diamond", "Shadow", "Cyber", "Hyper", "Ultra", "Mega", "Titan", "Legend", "GodMode"];
+<script>
+const API="https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
+let coins=+localStorage.getItem("jo_c")||0,tmr=null;
+const GAMES=[],eng=["Tap","Math","Guess","Color","Flash","Memory"],thm=["Classic","Pro","Neon","Fire","Ice","Thunder","Ninja","Space","Gold","Diamond","Shadow","Cyber","Hyper","Ultra","Mega","Titan","Legend","God"];
+let n=1;thm.forEach((t,ti)=>eng.forEach((e,ei)=>GAMES.push({id:n++,name:t+" "+e,type:ei,lv:ti+1})));
 
-    let idCounter = 1;
-    for (let t = 0; t < themes.length; t++) {
-      for (let e = 0; e < engines.length; e++) {
-        ALL_GAMES.push({
-          id: idCounter++,
-          title: `${themes[t]} ${engines[e].name}`,
-          type: engines[e].type,
-          tag: engines[e].tag,
-          level: t + 1
-        });
-      }
-    }
+function showBox(id){
+  clearInterval(tmr);
+  ["loginBox","signBox","dash"].forEach(b=>document.getElementById(b).classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  document.getElementById("msg").innerText="";
+}
+function addC(x){coins+=x;localStorage.setItem("jo_c",coins);document.getElementById("uCoins").innerText=coins;}
+function backG(){clearInterval(tmr);document.getElementById("playBox").classList.add("hidden");document.getElementById("lobby").classList.remove("hidden");}
 
-    function renderGames(list) {
-      const grid = document.getElementById("gameGrid");
-      const gamesAllowed = localStorage.getItem("jo_games") || "on";
-      if (gamesAllowed === "off") {
-        grid.innerHTML = "<p style='grid-column:1/4; text-align:center; color:#d93025; font-weight:bold;'>Master Admin ne abhi games lock kiye hain.</p>";
-        return;
-      }
-      grid.innerHTML = list.map(g => `
-        <div class="game-tile" onclick="startGame(${g.id})">
-          <div class="game-num">#${g.id}</div>
-          <div class="game-title">${g.title}</div>
-          <span class="game-tag">${g.tag} • Lv.${g.level}</span>
-        </div>
-      `).join("");
-    }
+function drawG(){
+  if(localStorage.getItem("jo_g")=="off"){document.getElementById("gGrid").innerHTML="<p style='grid-column:1/4;color:red;text-align:center'>Games Locked</p>";return;}
+  let q=(document.getElementById("qBox").value||"").toLowerCase();
+  document.getElementById("gGrid").innerHTML=GAMES.filter(g=>g.name.toLowerCase().includes(q)||g.id==q).map(g=>`<div class="tile" onclick="play(${g.id})"><b>#${g.id}</b><br>${g.name}<br><small>Lv.${g.lv}</small></div>`).join("");
+}
 
-    function filterGames() {
-      const q = document.getElementById("searchGame").value.toLowerCase();
-      const filtered = ALL_GAMES.filter(g => g.title.toLowerCase().includes(q) || g.tag.toLowerCase().includes(q) || String(g.id) === q);
-      renderGames(filtered);
-    }
+function play(id){
+  const g=GAMES.find(x=>x.id==id);clearInterval(tmr);
+  document.getElementById("lobby").classList.add("hidden");document.getElementById("playBox").classList.remove("hidden");
+  const a=document.getElementById("arena");
+  if(g.type==0){let s=0,t=10;a.innerHTML=`<h3>${g.name}</h3><p>Time:<b id="tm">10</b> Score:<b id="sc">0</b></p><button id="tb" style="width:80px;height:80px;border-radius:50%;background:#ef4444">TAP</button>`;document.getElementById("tb").onclick=()=>{s++;document.getElementById("sc").innerText=s;};tmr=setInterval(()=>{t--;document.getElementById("tm").innerText=t;if(t<=0){clearInterval(tmr);addC(s*2);a.innerHTML=`<h3>Score: ${s} (+${s*2} Coins)</h3><button onclick="play(${id})">Again</button>`;}},1000);}
+  else if(g.type==1){let x=Math.floor(Math.random()*15*g.lv)+1,y=Math.floor(Math.random()*20)+1,ans=x+y,o=[ans,ans+2,ans-1,ans+4].sort(()=>Math.random()-.5);a.innerHTML=`<h3>${x} + ${y} = ?</h3>`+o.map(v=>`<button onclick="win(${v==ans},${id})">${v}</button>`).join("");}
+  else if(g.type==2){let sec=Math.floor(Math.random()*(5+g.lv))+1;a.innerHTML=`<h3>Guess 1-${5+g.lv}</h3><input id="gi" type="number"><button onclick="chkG(${sec},${id})">Check</button><p id="gh"></p>`;}
+  else if(g.type==3){const c=["RED","BLUE","GREEN","YELLOW"],h=["#ef4444","#3b82f6","#22c55e","#eab308"],ti=Math.floor(Math.random()*4),ci=Math.floor(Math.random()*4);a.innerHTML=`<p>Text COLOR chunein:</p><h2 style="color:${h[ci]}">${c[ti]}</h2>`+c.map((v,i)=>`<button onclick="win(${i==ci},${id})">${v}</button>`).join("");}
+  else if(g.type==4){a.innerHTML=`<h3 id="rt">Wait for GREEN...</h3><button id="rb" style="background:#ef4444">WAIT</button>`;let ok=0,st=0,to=setTimeout(()=>{ok=1;st=Date.now();document.getElementById("rt").innerText="TAP NOW!";document.getElementById("rb").style.background="#188038";},1000+Math.random()*2000);document.getElementById("rb").onclick=()=>{clearTimeout(to);if(!ok)a.innerHTML=`<h3>Too Early!</h3><button onclick="play(${id})">Retry</button>`;else{addC(15);a.innerHTML=`<h3>${Date.now()-st}ms (+15 Coins)</h3><button onclick="play(${id})">Again</button>`;}};}
+  else{const ic=["🔥","⚡","💎","🚀","🔥","⚡","💎","🚀"].sort(()=>Math.random()-.5);let f=null,m=0;a.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${ic.map((v,i)=>`<button id="m${i}" onclick="flp(${i},'${v}',${id})" style="background:#374151;height:45px">?</button>`).join("")}</div>`;window.flp=(i,v,gid)=>{let e=document.getElementById("m"+i);if(e.innerText!="?")return;e.innerText=v;if(!f)f={i,v};else{if(f.v==v){m+=2;f=null;if(m==8){addC(25);a.innerHTML=`<h3>Won! +25 Coins</h3><button onclick="play(${gid})">Again</button>`;}}else{let p=f;f=null;setTimeout(()=>{document.getElementById("m"+p.i).innerText="?";e.innerText="?";},400);}}};}
+}
+window.win=(ok,id)=>{document.getElementById("arena").innerHTML=ok?`<h3>Sahi! +10 Coins</h3><button onclick="play(${id})">Next</button>`:`<h3>Galat!</h3><button onclick="play(${id})">Retry</button>`;if(ok)addC(10);};
+window.chkG=(s,id)=>{let v=+document.getElementById("gi").value;if(v==s){addC(20);document.getElementById("arena").innerHTML=`<h3>Matched ${s}! +20 Coins</h3><button onclick="play(${id})">Again</button>`;}else document.getElementById("gh").innerText=v<s?"Bada number sochein!":"Chhota number sochein!";};
 
-    function addCoins(amt) {
-      coins += amt;
-      localStorage.setItem("jo_coins", coins);
-      document.getElementById("userCoins").innerText = coins;
-    }
-
-    function closeGame() {
-      clearInterval(gameTimer);
-      document.getElementById("playScreen").classList.add("hidden");
-      document.getElementById("gameLobby").classList.remove("hidden");
-    }
-
-    function previewGamesAsMaster() {
-      document.getElementById("userPanel").classList.remove("hidden");
-      renderGames(ALL_GAMES);
-    }
-
-    function startGame(id) {
-      const g = ALL_GAMES.find(x => x.id === id);
-      if (!g) return;
-      clearInterval(gameTimer);
-      document.getElementById("gameLobby").classList.add("hidden");
-      document.getElementById("playScreen").classList.remove("hidden");
-      document.getElementById("activeGameTitle").innerText = `#${g.id} ${g.title}`;
-      const arena = document.getElementById("arena");
-
-      if (g.type === "tap") {
-        let score = 0;
-        let timeLeft = Math.max(5, 15 - Math.floor(g.level / 2));
-        arena.innerHTML = `<p>Time: <b id="tLeft">${timeLeft}</b>s | Score: <b id="tScore">0</b></p>
-          <button class="target-btn" id="tapTarget">TAP!</button>`;
-        document.getElementById("tapTarget").onclick = () => {
-          score++;
-          document.getElementById("tScore").innerText = score;
-        };
-        gameTimer = setInterval(() => {
-          timeLeft--;
-          document.getElementById("tLeft").innerText = timeLeft;
-          if (timeLeft <= 0) {
-            clearInterval(gameTimer);
-            addCoins(score * 2);
-            arena.innerHTML = `<h3>Time Up!</h3><p>Score: ${score} | Earned: +${score * 2} Coins</p><button onclick="startGame(${g.id})">Play Again</button>`;
-          }
-        }, 1000);
-      } else if (g.type === "math") {
-        const maxNum = 10 + g.level * 5;
-        const a = Math.floor(Math.random() * maxNum) + 1;
-        const b = Math.floor(Math.random() * maxNum) + 1;
-        const ans = a + b;
-        const opts = [ans, ans + 2, ans - 1, ans + 5].sort(() => Math.random() - 0.5);
-        arena.innerHTML = `<h3>${a} + ${b} = ?</h3><div class="opt-grid">` +
-          opts.map(o => `<button class="opt-btn" onclick="checkMath(${o === ans}, ${g.id})">${o}</button>`).join("") + `</div>`;
-      } else if (g.type === "guess") {
-        const max = 5 + g.level;
-        const secret = Math.floor(Math.random() * max) + 1;
-        arena.innerHTML = `<h3>Guess Number (1 - ${max})</h3>
-          <input type="number" id="gInp" placeholder="Number likhein" style="max-width:160px; text-align:center;">
-          <button onclick="checkGuess(${secret}, ${g.id})" style="max-width:160px;">Check</button>
-          <p id="gHint"></p>`;
-      } else if (g.type === "color") {
-        const colors = ["RED", "BLUE", "GREEN", "YELLOW"];
-        const codes = ["#ef4444", "#3b82f6", "#22c55e", "#eab308"];
-        const textIdx = Math.floor(Math.random() * 4);
-        const colorIdx = Math.floor(Math.random() * 4);
-        arena.innerHTML = `<p>Text ka <b>COLOR</b> chunein (Word nahi!):</p>
-          <h2 style="color:${codes[colorIdx]}; font-size:28px;">${colors[textIdx]}</h2>
-          <div class="opt-grid">` +
-          colors.map((c, idx) => `<button class="opt-btn" onclick="checkMath(${idx === colorIdx}, ${g.id})">${c}</button>`).join("") + `</div>`;
-      } else if (g.type === "react") {
-        arena.innerHTML = `<h3 id="rText">Wait for GREEN...</h3><button id="rBtn" style="background:#ef4444; max-width:180px;">HOLD</button>`;
-        let ready = false, startT = 0;
-        const delay = 1000 + Math.random() * 2500;
-        const tOut = setTimeout(() => {
-          ready = true;
-          startT = Date.now();
-          document.getElementById("rText").innerText = "TAP NOW!";
-          document.getElementById("rBtn").style.background = "#22c55e";
-          document.getElementById("rBtn").innerText = "CLICK!";
-        }, delay);
-        document.getElementById("rBtn").onclick = () => {
-          clearTimeout(tOut);
-          if (!ready) {
-            arena.innerHTML = `<h3>Too Early!</h3><button onclick="startGame(${g.id})">Retry</button>`;
-          } else {
-            const ms = Date.now() - startT;
-            addCoins(15);
-            arena.innerHTML = `<h3>Speed: ${ms} ms!</h3><p>+15 Coins Earned</p><button onclick="startGame(${g.id})">Play Again</button>`;
-          }
-        };
-      } else if (g.type === "memory") {
-        const icons = ["🔥", "⚡", "💎", "🚀", "🔥", "⚡", "💎", "🚀"].sort(() => Math.random() - 0.5);
-        let first = null, matched = 0;
-        arena.innerHTML = `<p>Same Icons Match Karein:</p><div class="mem-grid">` +
-          icons.map((ic, i) => `<div class="mem-card" id="mc${i}" onclick="flipCard(${i}, '${ic}', ${g.id})">?</div>`).join("") + `</div>`;
-        window.flipCard = (idx, ic, gid) => {
-          const el = document.getElementById("mc" + idx);
-          if (el.innerText !== "?") return;
-          el.innerText = ic;
-          if (!first) { first = { idx, ic }; }
-          else {
-            if (first.ic === ic) {
-              matched += 2; first = null;
-              if (matched === 8) {
-                addCoins(25);
-                arena.innerHTML = `<h3>You Won!</h3><p>+25 Coins Earned</p><button onclick="startGame(${gid})">Play Again</button>`;
-              }
-            } else {
-              const prev = first; first = null;
-              setTimeout(() => {
-                document.getElementById("mc" + prev.idx).innerText = "?";
-                el.innerText = "?";
-              }, 500);
-            }
-          }
-        };
-      }
-    }
-
-    window.checkMath = (win, gid) => {
-      const arena = document.getElementById("arena");
-      if (win) {
-        addCoins(10);
-        arena.innerHTML = `<h3>Sahi Jawab!</h3><p>+10 Coins Earned</p><button onclick="startGame(${gid})">Next Round</button>`;
-      } else {
-        arena.innerHTML = `<h3>Galat Jawab!</h3><button onclick="startGame(${gid})">Try Again</button>`;
-      }
-    };
-
-    window.checkGuess = (secret, gid) => {
-      const val = parseInt(document.getElementById("gInp").value);
-      if (val === secret) {
-        addCoins(20);
-        document.getElementById("arena").innerHTML = `<h3>Jackpot! Number ${secret} tha!</h3><p>+20 Coins</p><button onclick="startGame(${gid})">Play Again</button>`;
-      } else {
-        document.getElementById("gHint").innerText = val < secret ? "Thoda BADA number sochein!" : "Thoda CHHOTA number sochein!";
-      }
-    };
-
-    function applySiteSettings() {
-      const notice = localStorage.getItem("jo_notice") || "Welcome to Jo 100+ Games Arcade!";
-      const status = localStorage.getItem("jo_status") || "open";
-      const signup = localStorage.getItem("jo_signup") || "allow";
-      const games = localStorage.getItem("jo_games") || "on";
-
-      document.getElementById("siteNotice").innerText = notice;
-      document.getElementById("ctrlNotice").value = notice;
-      document.getElementById("ctrlStatus").value = status;
-      document.getElementById("ctrlSignup").value = signup;
-      document.getElementById("ctrlGames").value = games;
-      document.getElementById("userCoins").innerText = coins;
-
-      document.getElementById("signupLink").classList.toggle("hidden", signup === "block");
-      if (status === "closed") {
-        document.getElementById("loginBox").classList.add("hidden");
-        document.getElementById("signupBox").classList.add("hidden");
-        document.getElementById("maintenanceScreen").classList.remove("hidden");
-      }
-    }
-
-    function showMasterLogin() {
-      document.getElementById("maintenanceScreen").classList.add("hidden");
-      document.getElementById("loginBox").classList.remove("hidden");
-      document.getElementById("siteHeading").innerText = "Master Login";
-    }
-
-    function toggleForm() {
-      document.getElementById("loginBox").classList.toggle("hidden");
-      document.getElementById("signupBox").classList.toggle("hidden");
-      document.getElementById("msg").innerText = "";
-    }
-
-    function signupUser() {
-      const name = encodeURIComponent(document.getElementById("signName").value.trim());
-      const email = encodeURIComponent(document.getElementById("signEmail").value.trim());
-      const pass = encodeURIComponent(document.getElementById("signPass").value.trim());
-      if (!name || !email || !pass) return alert("Saari details bharein!");
-      document.getElementById("msg").innerText = "Account ban raha hai...";
-      fetch(`${API_URL}?action=signup&name=${name}&email=${email}&password=${pass}`)
-        .then(res => res.json())
-        .then(data => {
-          document.getElementById("msg").innerText = data.message;
-          if (data.status === "success") toggleForm();
-        })
-        .catch(() => document.getElementById("msg").innerText = "Connection error!");
-    }
-
-    function loginUser() {
-      const rawId = document.getElementById("loginEmail").value.trim();
-      const rawPass = document.getElementById("loginPass").value.trim();
-      if (!rawId || !rawPass) return alert("User ID/Email aur Password daalein!");
-
-      if (rawId === MASTER_ID && rawPass === MASTER_PASS) {
-        document.getElementById("loginBox").classList.add("hidden");
-        document.getElementById("dashboard").classList.remove("hidden");
-        document.getElementById("welcomeText").innerText = "Welcome, Master!";
-        document.getElementById("roleBadge").innerText = "MASTER CONTROLLER";
-        document.getElementById("userPanel").classList.add("hidden");
-        document.getElementById("masterPanel").classList.remove("hidden");
-        document.getElementById("msg").innerText = "";
-        return;
-      }
-
-      document.getElementById("msg").innerText = "Checking...";
-      fetch(`${API_URL}?action=login&email=${encodeURIComponent(rawId.toLowerCase())}&password=${encodeURIComponent(rawPass)}`)
-        .then(res => res.json())
-        .then(data => {
-          if (data.status === "success") {
-            document.getElementById("loginBox").classList.add("hidden");
-            document.getElementById("dashboard").classList.remove("hidden");
-            document.getElementById("welcomeText").innerText = "Welcome, " + data.name + "!";
-            document.getElementById("roleBadge").innerText = "PLAYER";
-            document.getElementById("masterPanel").classList.add("hidden");
-            document.getElementById("userPanel").classList.remove("hidden");
-            document.getElementById("msg").innerText = ""
+function doSign(){
+  let n=encodeURIComponent(document.getElementById("sName").value.trim()),e=encodeURIComponent(document.getElementById("sEmail").value.trim()),p=encodeURIComponent(document.getElementById("sPass").value.trim());
+  if(!n||!e||!p)return alert("Saari details bharein!");
+  document.getElementById("msg").innerText="Account ban raha hai...";
+  fetch(`${API}?action=signup&name=${n}&email=${e}&password=${p}`).then(r=>r.json()).then(d=>{document.getElementById("msg").innerText=d.message;if(d.status=="success")showBox("loginBox");}).catch(()=>document.getElementById("msg").innerText="Server error!");
+}
+function doLogin(){
+  let id=document.getElementById("lId").value.trim(),ps=document.getElementById("lPass").value.trim();
+  if(!id||!ps)return alert("ID aur Password daalein!");
+  if(id=="vich62097"&&ps=="vich62097"){showBox("dash");document.getElementById("wTxt").innerText="Welcome Master!";document.getElementById("uPanel").classList.add("hidden");document.getElementById("mPanel").classList.remove("hidden");return;}
+  document.getElementById("msg").innerText="Checking...";
+  fetch(`${API}?action=login&email=${encodeURIComponent(id.toLowerCase())}&password=${encodeURIComponent(ps)}`).then(r=>r.json()).then(d=>{if(d.status=="success"){showBox("dash");document.getElementById("wTxt").innerText="Welcome, "+d.name;document.getElementById("mPanel").classList.add("hidden");document.getElementById("uPanel").classList.remove("hidden");document.getElementById("uCoins").innerText=coins;drawG();}else document.getElementById("msg").innerText=d.message;}).catch(()=>document.getElementById("msg").innerText="Server error!");
+}
+function saveCtrl(){localStorage.setItem("jo_n",document.getElementById("cNotice").value);localStorage.setItem("jo_g",document.getElementById("cGame").value);document.getElementById("notice").innerText=document.getElementById("cNotice").value;document.getElementById("msg").innerText="Settings Saved!";}
+document.getElementById("notice").innerText=localStorage.getItem("jo_n")||"Welcome to Jo!";
+document.getElementById("cNotice").value=document.getElementById("notice").innerText;
+</script>
+</body>
+</html>
