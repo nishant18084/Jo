@@ -2,8 +2,12 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#090d16">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
 <title>JO ARCADE PRO</title>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
@@ -52,7 +56,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
   </div>
 
   <div id="dash" class="hidden">
-    <!-- TOP HEADER WITH CORNER PROFILE ICON & LOGOUT -->
     <div class="top-bar">
       <h2 id="wTxt" style="margin:0;font-size:17px">WELCOME!</h2>
       <div class="p-btn" id="pAvatar" onclick="togProf()">👤</div>
@@ -63,7 +66,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
       </div>
     </div>
 
-    <!-- 12-DIGIT VIRTUAL GAMER CARD -->
     <div id="vCard" class="vcard" onclick="flipCard()">
       <div id="vcFront">
         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:bold">
@@ -95,7 +97,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
       <button onclick="togSend()" style="margin:0;padding:8px;font-size:11px;background:#0284c7">Send 🪙</button>
     </div>
 
-    <!-- 12-DIGIT CARD COIN TRANSFER -->
     <div id="sendBox" class="box hidden">
       <b style="font-size:12px;color:#38bdf8">💸 12-Digit Card Coin Transfer</b>
       <input id="toCard" placeholder="Receiver 12-Digit Card (7xxx xxxx xxxx)">
@@ -115,7 +116,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
       </div>
     </div>
 
-    <!-- MASTER CONTROL PANEL (vich62097) -->
     <div id="mPanel" class="box hidden" style="border-color:#38bdf8">
       <h3>👑 Master Control (vich62097)</h3>
       <input id="cNotice" placeholder="Notice Banner">
