@@ -21,7 +21,8 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
 .hidden{display:none!important}
 .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;position:relative}
 .p-btn{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#a855f7);color:#fff;font-weight:bold;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff;box-shadow:0 0 10px rgba(56,189,248,.5)}
-.p-menu{position:absolute;top:44px;right:0;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:12px;width:205px;z-index:20;box-shadow:0 10px 25px rgba(0,0,0,.85)}
+.p-menu{position:absolute;top:44px;right:0;background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:12px;width:210px;z-index:20;box-shadow:0 10px 25px rgba(0,0,0,.85)}
+.ig-btn{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);margin:0 0 6px;padding:8px;font-size:12px}
 .vcard{background:linear-gradient(135deg,#0f172a,#1d4ed8 60%,#7e22ce);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:16px;margin:10px 0;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer;min-height:155px;display:flex;flex-direction:column;justify-content:space-between}
 .vcard.gold{background:linear-gradient(135deg,#422006,#b45309 55%,#eab308);border-color:#fef08a}
 .vcard.neon{background:linear-gradient(135deg,#3b0764,#9333ea 55%,#ec4899);border-color:#f5d0fe}
@@ -44,6 +45,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
     <input id="lPass" type="password" placeholder="Password">
     <button onclick="doLogin()">ENTER ARENA</button>
     <span class="link" onclick="showBox('signBox')">New Player? Create Account</span>
+    <button onclick="openIg()" class="ig-btn" style="margin-top:12px">📸 FOLLOW ON INSTAGRAM</button>
   </div>
 
   <div id="signBox" class="hidden">
@@ -62,6 +64,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
       <div id="pMenu" class="p-menu hidden">
         <div style="font-size:12px;font-weight:bold;color:#38bdf8" id="pmName">PLAYER</div>
         <div style="font-size:10px;color:#94a3b8;margin:3px 0 8px" id="pmId">7700 5249 1711</div>
+        <button onclick="openIg()" class="ig-btn">📸 INSTAGRAM</button>
         <button onclick="doLogout()" class="red" style="margin:0;padding:8px;font-size:12px">🚪 LOGOUT</button>
       </div>
     </div>
@@ -119,6 +122,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
     <div id="mPanel" class="box hidden" style="border-color:#38bdf8">
       <h3>👑 Master Control (vich62097)</h3>
       <input id="cNotice" placeholder="Notice Banner">
+      <input id="cIg" placeholder="Instagram Link ya Username">
       <select id="cGame"><option value="on">108 Games UNLOCKED</option><option value="off">Games LOCKED</option></select>
       <select id="cFreeze"><option value="active">Card Status: ACTIVE</option><option value="frozen">Card Status: FROZEN</option></select>
       <div style="display:flex;gap:6px">
@@ -134,10 +138,16 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:10px;border:none;bac
 
 <script>
 const API="https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
+const DEFAULT_IG="https://www.instagram.com/nishant__official__1";
 let coins=+localStorage.getItem("jo_c")||0,tmr=null,flipped=false;
 const GAMES=[],eng=["Tap","Math","Guess","Color","Flash","Memory"],thm=["Classic","Pro","Neon","Fire","Ice","Thunder","Ninja","Space","Gold","Diamond","Shadow","Cyber","Hyper","Ultra","Mega","Titan","Legend","God"];
 let n=1;thm.forEach((t,ti)=>eng.forEach((e,ei)=>GAMES.push({id:n++,name:t+" "+e,type:ei,lv:ti+1})));
 
+function openIg(){
+  let ig=(localStorage.getItem("jo_ig")||DEFAULT_IG).trim();
+  if(!ig.startsWith("http"))ig="https://www.instagram.com/"+ig.replace("@","");
+  window.open(ig,"_blank");
+}
 function setupCard(name){
   let up=name.toUpperCase();
   document.getElementById("vcName").innerText=up;
@@ -221,9 +231,10 @@ function doLogin(){
   document.getElementById("msg").innerText="Connecting...";
   fetch(`${API}?action=login&email=${encodeURIComponent(id)}&password=${encodeURIComponent(document.getElementById("lPass").value.trim())}`).then(r=>r.json()).then(d=>{if(d.status=="success"){showBox("dash");document.getElementById("wTxt").innerText="PLAYER ARENA";setupCard(d.name);document.getElementById("mPanel").classList.add("hidden");document.getElementById("uPanel").classList.remove("hidden");drawG();}else document.getElementById("msg").innerText=d.message;}).catch(()=>document.getElementById("msg").innerText="Server error!");
 }
-function saveCtrl(){localStorage.setItem("jo_n",document.getElementById("cNotice").value);localStorage.setItem("jo_g",document.getElementById("cGame").value);localStorage.setItem("jo_fr",document.getElementById("cFreeze").value);document.getElementById("notice").innerText=document.getElementById("cNotice").value;applyCardStyle();document.getElementById("msg").innerText="✅ Settings Applied!";}
+function saveCtrl(){localStorage.setItem("jo_n",document.getElementById("cNotice").value);localStorage.setItem("jo_ig",document.getElementById("cIg").value);localStorage.setItem("jo_g",document.getElementById("cGame").value);localStorage.setItem("jo_fr",document.getElementById("cFreeze").value);document.getElementById("notice").innerText=document.getElementById("cNotice").value;applyCardStyle();document.getElementById("msg").innerText="✅ Settings Applied!";}
 document.getElementById("notice").innerText=localStorage.getItem("jo_n")||"⚡ JO GAMING ARENA LIVE ⚡";
 document.getElementById("cNotice").value=document.getElementById("notice").innerText;
+document.getElementById("cIg").value=localStorage.getItem("jo_ig")||DEFAULT_IG;
 document.getElementById("cFreeze").value=localStorage.getItem("jo_fr")||"active";
 </script>
 </body>
