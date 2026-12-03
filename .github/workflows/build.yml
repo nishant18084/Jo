@@ -16,7 +16,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -24,7 +24,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Initialize Capacitor Android App
+      - name: Initialize Capacitor Live-Sync Android App
         run: |
           mkdir -p www
           cp index.html www/
@@ -32,6 +32,7 @@ jobs:
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "JO ARCADE PRO" "com.joarcade.pro" --web-dir=www
+          node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:"com.joarcade.pro",appName:"JO ARCADE PRO",webDir:"www",server:{url:"https://nishant18084.github.io/Jo/",cleartext:true}}));'
           npx cap add android
           echo 'dependencies { implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")) }' >> android/app/build.gradle
           npx cap sync android
@@ -47,4 +48,3 @@ jobs:
         with:
           name: JO-Arcade-Pro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
