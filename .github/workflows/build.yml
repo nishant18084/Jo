@@ -24,21 +24,30 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Initialize Capacitor App & Custom Icon
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Initialize Capacitor App & Set Custom Icon
         run: |
-          mkdir -p www assets
+          mkdir -p www
           cp index.html www/
           [ -f manifest.json ] && cp manifest.json www/ || true
           [ -f icon.png ] && cp icon.png www/ || true
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/assets
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "JO ARCADE PRO" "com.joarcade.pro" --web-dir=www
           node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:"com.joarcade.pro",appName:"JO ARCADE PRO",webDir:"www",server:{url:"https://nishant18084.github.io/Jo/",cleartext:true}}));'
           npx cap add android
           if [ -f icon.png ]; then
-            cp icon.png assets/icon-only.png
-            cp icon.png assets/icon-foreground.png
-            npx capacitor-assets generate --android --iconBackgroundColor '#000000'
+            python3 -c '
+          from PIL import Image
+          import glob, os
+          img = Image.open("icon.png").convert("RGBA")
+          for p in glob.glob("android/app/src/main/res/mipmap-*/ic_launcher*.png"):
+              with Image.open(p) as ref:
+                  sz = ref.size
+              img.resize(sz, Image.LANCZOS).save(p, "PNG")
+          '
           fi
           echo 'dependencies { implementation(platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")) }' >> android/app/build.gradle
           npx cap sync android
@@ -47,10 +56,11 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: JO-Arcade-Pro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          
