@@ -1,4 +1,4 @@
-name: Build JO Arcade APK
+name: Build JO Pay APK
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Initialize Capacitor App & Set Custom Icon
+      - name: Initialize Capacitor App, Icon & Camera Permission
         run: |
           mkdir -p www
           cp index.html www/
@@ -35,9 +35,10 @@ jobs:
           [ -f icon.png ] && cp icon.png www/ || true
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "JO ARCADE PRO" "com.joarcade.pro" --web-dir=www
-          node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:"com.joarcade.pro",appName:"JO ARCADE PRO",webDir:"www",server:{url:"https://nishant18084.github.io/Jo/",cleartext:true}}));'
+          npx cap init "JO PAY" "com.joarcade.pro" --web-dir=www
+          node -e 'const fs=require("fs");fs.writeFileSync("capacitor.config.json",JSON.stringify({appId:"com.joarcade.pro",appName:"JO PAY",webDir:"www",server:{url:"https://nishant18084.github.io/Jo/",cleartext:true}}));'
           npx cap add android
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />|' android/app/src/main/AndroidManifest.xml
           if [ -f icon.png ]; then
             mkdir -p android/app/src/main/res/drawable
             cp icon.png android/app/src/main/res/drawable/app_logo.png
@@ -64,5 +65,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: JO-Arcade-Pro-APK
+          name: JO-Pay-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
