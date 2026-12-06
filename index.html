@@ -10,6 +10,8 @@
 <link rel="icon" href="icon.png">
 <title>JO PAY • Smart Wallet</title>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:radial-gradient(circle at top,#1e1b4b,#090d16 85%);color:#f8fafc;display:flex;justify-content:center;padding:14px;margin:0;min-height:100vh}
@@ -31,17 +33,42 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 .vcard.neon{background:linear-gradient(135deg,#2e064d,#9333ea 55%,#ec4899);border-color:#f5d0fe}
 .vcard.frozen{filter:grayscale(1);opacity:.65;border-color:#ef4444}
 .chip{width:36px;height:25px;background:linear-gradient(135deg,#fde047,#ca8a04);border-radius:6px;margin:6px 0}
-.act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .act-btn{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:600;color:#e2e8f0}
 .act-btn span{display:block;font-size:18px;margin-bottom:3px}
+.act-btn.qr-hi{background:linear-gradient(135deg,#0369a1,#4f46e5);border-color:#38bdf8;color:#fff}
 .box{background:#0b1120;border:1px solid #334155;padding:12px;border-radius:14px;margin-top:10px}
 .tx-list{max-height:190px;overflow-y:auto;margin-top:6px}
 .tx-item{display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1px solid #1e293b;font-size:12px}
 .scratch{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;padding:14px;border-radius:14px;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold;box-shadow:0 0 18px rgba(236,72,153,.4)}
 .red{background:linear-gradient(90deg,#dc2626,#991b1b)}.green{background:linear-gradient(90deg,#16a34a,#15803d)}
+
+/* QR Box & Scanner Styling */
+.qr-wrap{background:#fff;padding:14px;border-radius:16px;display:inline-flex;justify-content:center;align-items:center;margin:10px auto;box-shadow:0 0 20px rgba(56,189,248,.35)}
+#qrReader{width:100%;border-radius:14px;overflow:hidden;border:2px solid #38bdf8;margin-top:8px;background:#000}
+
+/* Hello Welcome Animation Screen */
+#hello-screen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .7s ease,transform .7s ease}
+.hello-svg{width:290px;max-width:82vw}
+.hello-text{font-family:"Brush Script MT","Segoe Script",cursive,sans-serif;font-size:88px;fill:transparent;stroke:#38bdf8;stroke-width:2.3;stroke-dasharray:600;stroke-dashoffset:600;stroke-linecap:round;animation:writeHello 2.3s ease-in-out forwards;filter:drop-shadow(0 0 14px rgba(56,189,248,.75))}
+@keyframes writeHello{
+  0%{stroke-dashoffset:600;fill:transparent}
+  72%{stroke-dashoffset:0;fill:transparent}
+  100%{stroke-dashoffset:0;fill:#38bdf8}
+}
+.hello-fadeout{opacity:0;transform:scale(1.06);pointer-events:none}
 </style>
 </head>
 <body>
+
+<!-- Hello Animation Overlay -->
+<div id="hello-screen" class="hidden">
+  <svg class="hello-svg" viewBox="0 0 300 120">
+    <text x="50%" y="65%" text-anchor="middle" dominant-baseline="middle" class="hello-text">hello</text>
+  </svg>
+  <p id="hello-sub" style="color:#94a3b8;font-size:13px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase">WELCOME TO JO PAY</p>
+</div>
+
 <div class="card">
   <div id="notice" class="notice">⚡ JO PAY • VERIFIED GMAIL WALLET ⚡</div>
 
@@ -114,7 +141,10 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
+    <!-- 6-Button Action Grid: Scan QR + My Account QR + Pay + Claim + PIN + Freeze -->
     <div class="act-grid">
+      <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan QR</div>
+      <div class="act-btn qr-hi" onclick="openMyQr()"><span>📱</span>My QR</div>
       <div class="act-btn" onclick="openTab('sendSec')"><span>💸</span>Pay / Send</div>
       <div class="act-btn" onclick="openTab('claimSec')"><span>🎁</span>Claim Pay</div>
       <div class="act-btn" onclick="openTab('pinSec')"><span>🔐</span>PIN & Limit</div>
@@ -131,8 +161,38 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       🎁 TAP TO SCRATCH CASHBACK REWARD!
     </div>
 
+    <!-- Unique Account QR Code Section -->
+    <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#38bdf8">
+      <b style="font-size:13px;color:#38bdf8;display:block">📱 AAPKA PERSONAL RECEIVE QR</b>
+      <small style="color:#94a3b8;font-size:11px;display:block;margin-top:2px" id="qrOwnerLbl">USER • 7700 5249 1711</small>
+      <div class="qr-wrap"><div id="myQrCanvas"></div></div>
+      <small style="color:#fde047;font-size:11px;display:block">Is QR ko scan karke koi bhi aapko seedha Coins bhej sakta hai</small>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button onclick="downloadMyQr()" style="margin:0;padding:8px;font-size:11px;background:#0284c7">⬇️ Save QR Image</button>
+        <button onclick="closeAllTabs()" class="red" style="margin:0;padding:8px;font-size:11px">✕ Close</button>
+      </div>
+    </div>
+
+    <!-- Live Camera QR Code Scanner Section -->
+    <div id="scanSec" class="box hidden" style="text-align:center;border-color:#38bdf8">
+      <b style="font-size:13px;color:#38bdf8;display:block">📷 SCAN JO PAY QR CODE</b>
+      <small style="color:#94a3b8;font-size:11px;display:block">Receiver ke QR par camera rakhein</small>
+      <div id="qrReader"></div>
+      <div style="margin-top:8px">
+        <label style="display:block;background:#1e293b;border:1px solid #334155;padding:9px;border-radius:10px;font-size:12px;cursor:pointer;color:#38bdf8;font-weight:600">
+          🖼️ Gallery se QR Image Scan Karein
+          <input type="file" accept="image/*" onchange="scanQrFile(this)" style="display:none">
+        </label>
+      </div>
+      <button onclick="stopScanner()" class="red" style="padding:8px;font-size:12px">⏹️ STOP SCANNER</button>
+    </div>
+
     <div id="sendSec" class="box hidden">
-      <b style="font-size:12px;color:#38bdf8">💸 Pay to 12-Digit Card</b>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <b style="font-size:12px;color:#38bdf8">💸 Pay to 12-Digit Card</b>
+        <span onclick="openScanner()" style="font-size:11px;color:#fde047;cursor:pointer;text-decoration:underline">📷 Scan QR</span>
+      </div>
+      <div id="scanBadge" class="hidden" style="background:rgba(74,222,128,.15);border:1px solid #4ade80;color:#4ade80;padding:6px 8px;border-radius:8px;font-size:11px;margin-bottom:5px;font-weight:bold"></div>
       <input id="toCard" placeholder="Receiver 12-Digit Card (7xxx xxxx xxxx)">
       <input id="sendAmt" type="number" placeholder="Coins Amount (🪙)">
       <input id="sendNote" placeholder="Note (e.g. Party, Split Bill)">
@@ -190,8 +250,25 @@ const EJS_TEMPLATE_ID="template_smpk9zt";
 
 if(window.emailjs){emailjs.init(EJS_PUBLIC_KEY);}
 
-let genOtp="",otpTarget="",otpExp=0;
+let genOtp="",otpTarget="",otpExp=0,html5Qr=null;
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
+
+function playHelloWelcome(userLabel, callback){
+  const scr=document.getElementById("hello-screen");
+  const txt=scr.querySelector(".hello-text");
+  document.getElementById("hello-sub").innerText="WELCOME, "+userLabel.toUpperCase();
+  txt.style.animation="none";
+  txt.offsetHeight;
+  txt.style.animation="writeHello 2.3s ease-in-out forwards";
+  scr.classList.remove("hidden","hello-fadeout");
+  setTimeout(()=>{
+    scr.classList.add("hello-fadeout");
+    setTimeout(()=>{
+      scr.classList.add("hidden");
+      if(callback)callback();
+    },650);
+  },2450);
+}
 
 function isValidGmail(email){
   return /^[a-z0-9](\.?[a-z0-9]){4,29}@gmail\.com$/.test(email);
@@ -239,6 +316,17 @@ async function sendLoginOtp(){
   }
 }
 
+function openVerifiedUser(id, displayName){
+  document.getElementById("lOtpSec").classList.add("hidden");
+  document.getElementById("lOtp").value="";
+  playHelloWelcome(displayName, ()=>{
+    showBox("dash");
+    document.getElementById("wTxt").innerText="MY WALLET";
+    document.getElementById("mPanel").classList.add("hidden");
+    initWallet(id,displayName,false);
+  });
+}
+
 function verifyLoginOtp(){
   let id=document.getElementById("lId").value.trim().toLowerCase();
   let inp=document.getElementById("lOtp").value.trim();
@@ -251,9 +339,13 @@ function verifyLoginOtp(){
   if(id==="vich62097"){
     document.getElementById("lOtpSec").classList.add("hidden");
     document.getElementById("lOtp").value="";
-    showBox("dash");document.getElementById("wTxt").innerText="👑 MASTER TREASURY";
-    document.getElementById("mPanel").classList.remove("hidden");
-    initWallet("vich62097","MASTER ADMIN",true);return;
+    playHelloWelcome("MASTER ADMIN", ()=>{
+      showBox("dash");
+      document.getElementById("wTxt").innerText="👑 MASTER TREASURY";
+      document.getElementById("mPanel").classList.remove("hidden");
+      initWallet("vich62097","MASTER ADMIN",true);
+    });
+    return;
   }
 
   document.getElementById("msg").innerText="Verifying Account...";
@@ -262,19 +354,13 @@ function verifyLoginOtp(){
       let d=JSON.parse(txt);
       let displayName=(d.status==="success"&&d.name)?d.name:(localStorage.getItem("jo_name_"+id)||id.split("@")[0]);
       if(d.status==="success"||localStorage.getItem("jo_reg_"+id)){
-        document.getElementById("lOtpSec").classList.add("hidden");
-        document.getElementById("lOtp").value="";
-        showBox("dash");document.getElementById("wTxt").innerText="MY WALLET";
-        document.getElementById("mPanel").classList.add("hidden");
-        initWallet(id,displayName,false);
+        openVerifiedUser(id, displayName);
       }else{
         document.getElementById("msg").innerText="⚠️ Account registered nahi hai! Pehle Create Wallet karein.";
       }
     }).catch(()=>{
       if(localStorage.getItem("jo_reg_"+id)){
-        showBox("dash");document.getElementById("wTxt").innerText="MY WALLET";
-        document.getElementById("mPanel").classList.add("hidden");
-        initWallet(id,localStorage.getItem("jo_name_"+id)||id.split("@")[0],false);
+        openVerifiedUser(id, localStorage.getItem("jo_name_"+id)||id.split("@")[0]);
       }else document.getElementById("msg").innerText="Server error!";
     });
 }
@@ -310,11 +396,17 @@ function verifySignOtp(){
       let d=JSON.parse(txt);
       localStorage.setItem("jo_reg_"+email,"1");
       localStorage.setItem("jo_name_"+email,name);
-      document.getElementById("msg").innerText=d.status==="success"?"✅ Gmail Verified! Ab Login karein.":d.message;
       if(d.status==="success"){
         document.getElementById("sOtpSec").classList.add("hidden");
         document.getElementById("sOtp").value="";
-        showBox("loginBox");
+        playHelloWelcome(name, ()=>{
+          showBox("dash");
+          document.getElementById("wTxt").innerText="MY WALLET";
+          document.getElementById("mPanel").classList.add("hidden");
+          initWallet(email,name,false);
+        });
+      }else{
+        document.getElementById("msg").innerText=d.message;
       }
     }).catch(()=>document.getElementById("msg").innerText="Server error!");
 }
@@ -328,6 +420,11 @@ function makeCardFor(id){
   let h=0;for(let i=0;i<id.length;i++)h=((h<<5)-h)+id.charCodeAt(i)|0;
   let num=String(Math.abs(h)).padEnd(11,"7").slice(0,11);
   return "7"+num.slice(0,3)+" "+num.slice(3,7)+" "+num.slice(7,11);
+}
+function formatCard12(raw12){
+  let c=raw12.replace(/\D/g,"").slice(0,12);
+  if(c.length!==12)return raw12;
+  return c.slice(0,4)+" "+c.slice(4,8)+" "+c.slice(8,12);
 }
 function nowTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function saveWallet(){if(uKey)localStorage.setItem("jo_w_"+uKey,JSON.stringify(wData));}
@@ -344,6 +441,7 @@ function initWallet(uid,name,isMaster){
   document.getElementById("vcNum").innerText=curCard;
   document.getElementById("pmId").innerText=curCard;
   document.getElementById("vcCvv").innerText="7"+cardKey.slice(-2);
+  document.getElementById("qrOwnerLbl").innerText=uName+" • "+curCard;
 
   let raw=localStorage.getItem("jo_w_"+uKey);
   if(raw){
@@ -353,7 +451,111 @@ function initWallet(uid,name,isMaster){
     wData={name:uName,card:curCard,bal:startBal,pin:"1234",lim:isMaster?999999:5000,skin:"",frozen:false,tx:[{t:"Welcome Bonus",n:"JO Pay Credit",a:startBal,s:"+",d:nowTime()}]};
     saveWallet();
   }
+  generateAccountQr();
   renderWallet();
+}
+
+// Unique QR Code Generator per Account
+function generateAccountQr(){
+  const box=document.getElementById("myQrCanvas");
+  box.innerHTML="";
+  let cardKey=curCard.replace(/\s/g,"");
+  let payload=`JOPAY:${cardKey}:${uName}`;
+  if(window.QRCode){
+    new QRCode(box,{text:payload,width:185,height:185,colorDark:"#090d16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  }
+}
+
+function openMyQr(){
+  stopScanner();
+  closeAllTabs();
+  generateAccountQr();
+  document.getElementById("myQrSec").classList.remove("hidden");
+}
+
+function downloadMyQr(){
+  let img=document.querySelector("#myQrCanvas img");
+  let canvas=document.querySelector("#myQrCanvas canvas");
+  let url=img?img.src:(canvas?canvas.toDataURL("image/png"):"");
+  if(!url)return alert("QR ready nahi hai!");
+  let a=document.createElement("a");
+  a.href=url;
+  a.download=`JOPAY_QR_${curCard.replace(/\s/g,"")}.png`;
+  a.click();
+}
+
+// Live QR Scanner Functions
+function openScanner(){
+  if(isFrozen())return alert("❄️ Card Frozen hai! Scan & Pay blocked.");
+  closeAllTabs();
+  document.getElementById("scanSec").classList.remove("hidden");
+  document.getElementById("msg").innerText="📷 Camera shuru ho raha hai...";
+  if(!window.Html5Qrcode){
+    document.getElementById("msg").innerText="Scanner library load nahi hui! Internet check karein.";
+    return;
+  }
+  html5Qr=new Html5Qrcode("qrReader");
+  html5Qr.start(
+    {facingMode:"environment"},
+    {fps:10,qrbox:{width:220,height:220}},
+    (decodedText)=>handleScannedQr(decodedText),
+    ()=>{}
+  ).then(()=>{
+    document.getElementById("msg").innerText="📷 QR Code ko frame ke andar rakhein";
+  }).catch(()=>{
+    document.getElementById("msg").innerText="⚠️ Camera permission nahi mili — neeche Gallery se QR scan karein.";
+  });
+}
+
+function stopScanner(){
+  if(html5Qr){
+    try{html5Qr.stop().then(()=>html5Qr.clear()).catch(()=>{});}catch(e){}
+    html5Qr=null;
+  }
+  document.getElementById("scanSec").classList.add("hidden");
+}
+
+function scanQrFile(input){
+  if(!input.files||!input.files[0])return;
+  let file=input.files[0];
+  let tempQr=new Html5Qrcode("qrReader");
+  tempQr.scanFile(file,true)
+    .then(txt=>handleScannedQr(txt))
+    .catch(()=>alert("❌ Image mein koi valid JO PAY QR code nahi mila!"));
+}
+
+function handleScannedQr(rawText){
+  let txt=(rawText||"").trim();
+  let targetCard="",recName="";
+  if(txt.startsWith("JOPAY:")){
+    let parts=txt.split(":");
+    targetCard=(parts[1]||"").replace(/\D/g,"");
+    recName=parts[2]||"JO PAY USER";
+  }else{
+    let digits=txt.replace(/\D/g,"");
+    if(digits.length===12&&digits.startsWith("7"))targetCard=digits;
+  }
+  if(targetCard.length!==12||!targetCard.startsWith("7")){
+    alert("⚠️ Yeh valid JO PAY Account QR nahi hai!");
+    return;
+  }
+  if(targetCard===curCard.replace(/\s/g,"")){
+    alert("⚠️ Aap apne hi account QR par payment nahi bhej sakte!");
+    return;
+  }
+  stopScanner();
+  closeAllTabs();
+  document.getElementById("sendSec").classList.remove("hidden");
+  document.getElementById("toCard").value=formatCard12(targetCard);
+  const badge=document.getElementById("scanBadge");
+  badge.innerText=`✅ Verified QR: ${recName} (${formatCard12(targetCard)})`;
+  badge.classList.remove("hidden");
+  document.getElementById("msg").innerText="✅ QR Scanned! Ab Coins amount aur PIN daalein.";
+  document.getElementById("sendAmt").focus();
+}
+
+function closeAllTabs(){
+  ["sendSec","claimSec","pinSec","myQrSec","scanSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
 }
 
 function isFrozen(){return localStorage.getItem("jo_fr")=="frozen"||Boolean(wData.frozen);}
@@ -401,6 +603,7 @@ function sendMoney(){
 
   renderWallet();
   document.getElementById("sendAmt").value="";document.getElementById("sendNote").value="";document.getElementById("payPin").value="";
+  document.getElementById("scanBadge").classList.add("hidden");
   pendingCashback=Math.floor(5+Math.random()*20);
   document.getElementById("scratchBox").classList.remove("hidden");
   document.getElementById("scratchBox").innerText="🎁 TAP TO SCRATCH CASHBACK REWARD!";
@@ -474,8 +677,13 @@ function giveBonus(){
 }
 
 function togProf(){document.getElementById("pMenu").classList.toggle("hidden");}
-function doLogout(){document.getElementById("pMenu").classList.add("hidden");document.getElementById("lOtpSec").classList.add("hidden");showBox("loginBox");}
-function openTab(id){["sendSec","claimSec","pinSec"].forEach(s=>{if(s===id)document.getElementById(s).classList.toggle("hidden");else document.getElementById(s).classList.add("hidden");});}
+function doLogout(){stopScanner();document.getElementById("pMenu").classList.add("hidden");document.getElementById("lOtpSec").classList.add("hidden");showBox("loginBox");}
+function openTab(id){
+  stopScanner();
+  let wasHidden=document.getElementById(id).classList.contains("hidden");
+  closeAllTabs();
+  if(wasHidden)document.getElementById(id).classList.remove("hidden");
+}
 function flipCard(){flipped=!flipped;document.getElementById("vcFront").classList.toggle("hidden",flipped);document.getElementById("vcBack").classList.toggle("hidden",!flipped);}
 function copyCard(){navigator.clipboard?.writeText(curCard);document.getElementById("msg").innerText="📋 12-Digit Card ID Copied!";}
 function showBox(id){["loginBox","signBox","dash"].forEach(b=>document.getElementById(b).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.getElementById("msg").innerText="";}
