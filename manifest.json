@@ -1,11 +1,16 @@
 {
-  "name": "JO ARCADE PRO",
-  "short_name": "JO Arcade",
-  "start_url": "/Jo/",
+  "name": "JO PAY",
+  "short_name": "JO PAY",
+  "start_url": "index.html",
   "display": "standalone",
   "background_color": "#090d16",
-  "theme_color": "#38bdf8",
+  "theme_color": "#090d16",
   "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
     {
       "src": "icon.png",
       "sizes": "512x512",
