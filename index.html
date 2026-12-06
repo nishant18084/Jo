@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
 <title>JO PAY • Smart Wallet</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:radial-gradient(circle at top,#1e1b4b,#090d16 85%);color:#f8fafc;display:flex;justify-content:center;padding:14px;margin:0;min-height:100vh}
@@ -42,31 +43,36 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 </head>
 <body>
 <div class="card">
-  <div id="notice" class="notice">⚡ JO PAY • SMART YOUTH WALLET ⚡</div>
+  <div id="notice" class="notice">⚡ JO PAY • VERIFIED GMAIL WALLET ⚡</div>
 
   <div id="loginBox">
     <h2>JO Pay Login</h2>
-    <input id="lId" autocapitalize="none" placeholder="Email ya Master ID">
-    <input id="lPass" type="password" placeholder="Password">
-    <button onclick="doLogin()">OPEN WALLET</button>
-    <button onclick="doGuest()" style="background:#1e293b;border:1px solid #f59e0b;color:#fcd34d">⚡ INSTANT GUEST WALLET</button>
-    <span class="link" onclick="showBox('signBox')">New User? Create Wallet ID</span>
+    <input id="lId" type="email" autocapitalize="none" placeholder="Apna Valid @gmail.com daalein">
+    <button id="lSendBtn" onclick="sendLoginOtp()">SEND GMAIL OTP</button>
+    <div id="lOtpSec" class="hidden" style="margin-top:8px">
+      <input id="lOtp" type="number" maxlength="6" placeholder="Gmail par aaya 6-Digit OTP daalein">
+      <button onclick="verifyLoginOtp()" class="green">VERIFY & OPEN WALLET</button>
+    </div>
+    <span class="link" onclick="showBox('signBox')">New User? Create Gmail Wallet</span>
     <button onclick="openIg()" class="ig-btn" style="margin-top:12px">📸 FOLLOW ON INSTAGRAM</button>
   </div>
 
   <div id="signBox" class="hidden">
     <h2>Create Wallet ID</h2>
     <input id="sName" placeholder="Full Name">
-    <input id="sEmail" type="email" placeholder="Email">
-    <input id="sPass" type="password" placeholder="Password">
-    <button onclick="doSign()">CREATE WALLET</button>
+    <input id="sEmail" type="email" autocapitalize="none" placeholder="Valid @gmail.com daalein">
+    <button id="sSendBtn" onclick="sendSignOtp()">SEND VERIFICATION OTP</button>
+    <div id="sOtpSec" class="hidden" style="margin-top:8px">
+      <input id="sOtp" type="number" maxlength="6" placeholder="Gmail par aaya 6-Digit OTP daalein">
+      <button onclick="verifySignOtp()" class="green">VERIFY & CREATE WALLET</button>
+    </div>
     <span class="link" onclick="showBox('loginBox')">Already Have Wallet? Login</span>
   </div>
 
   <div id="dash" class="hidden">
     <div class="top-bar">
       <div>
-        <small style="color:#4ade80;font-size:10px;display:block">● PROTECTED WALLET</small>
+        <small style="color:#4ade80;font-size:10px;display:block">● GMAIL OTP VERIFIED</small>
         <b id="wTxt" style="font-size:15px;color:#38bdf8">MY WALLET</b>
       </div>
       <div class="p-btn" id="pAvatar" onclick="togProf()">👤</div>
@@ -175,8 +181,143 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 <script>
 const API="https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
 const DEFAULT_IG="https://www.instagram.com/nishant__official__1";
+const ADMIN_GMAIL="chc216082@gmail.com";
 
+// EmailJS Live Configuration
+const EJS_PUBLIC_KEY="Iae131vFJp6nnO2NV";
+const EJS_SERVICE_ID="service_avgbdwv";
+const EJS_TEMPLATE_ID="template_smpk9zt";
+
+if(window.emailjs){emailjs.init(EJS_PUBLIC_KEY);}
+
+let genOtp="",otpTarget="",otpExp=0;
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
+
+function isValidGmail(email){
+  return /^[a-z0-9](\.?[a-z0-9]){4,29}@gmail\.com$/.test(email);
+}
+
+async function dispatchGmailOtp(email){
+  genOtp=String(Math.floor(100000+Math.random()*900000));
+  otpTarget=email;
+  otpExp=Date.now()+900000;
+  let validTill=new Date(otpExp).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  try{
+    await emailjs.send(EJS_SERVICE_ID,EJS_TEMPLATE_ID,{
+      to_email:email,
+      passcode:genOtp,
+      time:validTill
+    });
+    return true;
+  }catch(e){
+    document.getElementById("msg").innerText="❌ OTP bhejne mein error aaya! Network check karein.";
+    return false;
+  }
+}
+
+async function sendLoginOtp(){
+  let id=document.getElementById("lId").value.trim().toLowerCase();
+  if(!id)return alert("Apna Gmail ya Master ID daalein!");
+  if(id==="vich62097"){
+    document.getElementById("msg").innerText="👑 Admin OTP bhej rahe hain...";
+    let ok=await dispatchGmailOtp(ADMIN_GMAIL);
+    if(ok){
+      document.getElementById("lOtpSec").classList.remove("hidden");
+      document.getElementById("msg").innerText="🔐 Admin OTP aapke Gmail ("+ADMIN_GMAIL+") par bhej diya gaya hai!";
+    }
+    return;
+  }
+  if(!isValidGmail(id)){
+    document.getElementById("msg").innerText="🚫 Galat Gmail! Sirf valid @gmail.com hi allowed hai.";
+    return;
+  }
+  document.getElementById("msg").innerText="Sending OTP to "+id+"...";
+  let ok=await dispatchGmailOtp(id);
+  if(ok){
+    document.getElementById("lOtpSec").classList.remove("hidden");
+    document.getElementById("msg").innerText="📩 6-Digit OTP aapke Gmail par bhej diya gaya hai!";
+  }
+}
+
+function verifyLoginOtp(){
+  let id=document.getElementById("lId").value.trim().toLowerCase();
+  let inp=document.getElementById("lOtp").value.trim();
+  let expectedTarget=(id==="vich62097")?ADMIN_GMAIL:id;
+  if(!genOtp||expectedTarget!==otpTarget)return alert("Pehle OTP bhejein!");
+  if(Date.now()>otpExp)return alert("OTP expire ho gaya! Dubara bhejein.");
+  if(inp!==genOtp)return alert("❌ Galat OTP!");
+
+  genOtp="";
+  if(id==="vich62097"){
+    document.getElementById("lOtpSec").classList.add("hidden");
+    document.getElementById("lOtp").value="";
+    showBox("dash");document.getElementById("wTxt").innerText="👑 MASTER TREASURY";
+    document.getElementById("mPanel").classList.remove("hidden");
+    initWallet("vich62097","MASTER ADMIN",true);return;
+  }
+
+  document.getElementById("msg").innerText="Verifying Account...";
+  fetch(`${API}?action=login&email=${encodeURIComponent(id)}&password=${encodeURIComponent("OTP_"+id)}`,{method:"GET",redirect:"follow"})
+    .then(r=>r.text()).then(txt=>{
+      let d=JSON.parse(txt);
+      let displayName=(d.status==="success"&&d.name)?d.name:(localStorage.getItem("jo_name_"+id)||id.split("@")[0]);
+      if(d.status==="success"||localStorage.getItem("jo_reg_"+id)){
+        document.getElementById("lOtpSec").classList.add("hidden");
+        document.getElementById("lOtp").value="";
+        showBox("dash");document.getElementById("wTxt").innerText="MY WALLET";
+        document.getElementById("mPanel").classList.add("hidden");
+        initWallet(id,displayName,false);
+      }else{
+        document.getElementById("msg").innerText="⚠️ Account registered nahi hai! Pehle Create Wallet karein.";
+      }
+    }).catch(()=>{
+      if(localStorage.getItem("jo_reg_"+id)){
+        showBox("dash");document.getElementById("wTxt").innerText="MY WALLET";
+        document.getElementById("mPanel").classList.add("hidden");
+        initWallet(id,localStorage.getItem("jo_name_"+id)||id.split("@")[0],false);
+      }else document.getElementById("msg").innerText="Server error!";
+    });
+}
+
+async function sendSignOtp(){
+  let name=document.getElementById("sName").value.trim();
+  let email=document.getElementById("sEmail").value.trim().toLowerCase();
+  if(!name)return alert("Apna Poora Naam daalein!");
+  if(!isValidGmail(email)){
+    document.getElementById("msg").innerText="🚫 Galat Gmail! Sirf valid @gmail.com hi allowed hai.";
+    return;
+  }
+  document.getElementById("msg").innerText="Sending OTP to "+email+"...";
+  let ok=await dispatchGmailOtp(email);
+  if(ok){
+    document.getElementById("sOtpSec").classList.remove("hidden");
+    document.getElementById("msg").innerText="📩 Verification OTP Gmail par bhej diya gaya hai!";
+  }
+}
+
+function verifySignOtp(){
+  let name=document.getElementById("sName").value.trim();
+  let email=document.getElementById("sEmail").value.trim().toLowerCase();
+  let inp=document.getElementById("sOtp").value.trim();
+  if(!genOtp||email!==otpTarget)return alert("Pehle OTP bhejein!");
+  if(Date.now()>otpExp)return alert("OTP expire ho gaya! Dubara bhejein.");
+  if(inp!==genOtp)return alert("❌ Galat OTP!");
+
+  genOtp="";
+  document.getElementById("msg").innerText="Creating Verified Wallet...";
+  fetch(`${API}?action=signup&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent("OTP_"+email)}`,{method:"GET",redirect:"follow"})
+    .then(r=>r.text()).then(txt=>{
+      let d=JSON.parse(txt);
+      localStorage.setItem("jo_reg_"+email,"1");
+      localStorage.setItem("jo_name_"+email,name);
+      document.getElementById("msg").innerText=d.status==="success"?"✅ Gmail Verified! Ab Login karein.":d.message;
+      if(d.status==="success"){
+        document.getElementById("sOtpSec").classList.add("hidden");
+        document.getElementById("sOtp").value="";
+        showBox("loginBox");
+      }
+    }).catch(()=>document.getElementById("msg").innerText="Server error!");
+}
 
 function openIg(){
   let ig=(localStorage.getItem("jo_ig")||DEFAULT_IG).trim();
@@ -189,11 +330,7 @@ function makeCardFor(id){
   return "7"+num.slice(0,3)+" "+num.slice(3,7)+" "+num.slice(7,11);
 }
 function nowTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
-
-function saveWallet(){
-  if(!uKey)return;
-  localStorage.setItem("jo_w_"+uKey,JSON.stringify(wData));
-}
+function saveWallet(){if(uKey)localStorage.setItem("jo_w_"+uKey,JSON.stringify(wData));}
 
 function initWallet(uid,name,isMaster){
   uKey=uid.toLowerCase();uName=name.toUpperCase();
@@ -210,8 +347,7 @@ function initWallet(uid,name,isMaster){
 
   let raw=localStorage.getItem("jo_w_"+uKey);
   if(raw){
-    wData=JSON.parse(raw);
-    if(!wData.tx)wData.tx=[];
+    wData=JSON.parse(raw);if(!wData.tx)wData.tx=[];
   }else{
     let startBal=isMaster?999999:100;
     wData={name:uName,card:curCard,bal:startBal,pin:"1234",lim:isMaster?999999:5000,skin:"",frozen:false,tx:[{t:"Welcome Bonus",n:"JO Pay Credit",a:startBal,s:"+",d:nowTime()}]};
@@ -220,9 +356,7 @@ function initWallet(uid,name,isMaster){
   renderWallet();
 }
 
-function isFrozen(){
-  return localStorage.getItem("jo_fr")=="frozen" || Boolean(wData.frozen);
-}
+function isFrozen(){return localStorage.getItem("jo_fr")=="frozen"||Boolean(wData.frozen);}
 
 function renderWallet(){
   let fr=isFrozen();
@@ -254,8 +388,7 @@ function sendMoney(){
   let sameOwner=localStorage.getItem("jo_owner_"+toKey);
   if(sameOwner && localStorage.getItem("jo_w_"+sameOwner)){
     let rec=JSON.parse(localStorage.getItem("jo_w_"+sameOwner));
-    rec.bal=Number(rec.bal||0)+amt;
-    if(!rec.tx)rec.tx=[];
+    rec.bal=Number(rec.bal||0)+amt;if(!rec.tx)rec.tx=[];
     rec.tx.unshift({t:"Received from "+uName,n:note,a:amt,s:"+",d:nowTime()});
     rec.tx=rec.tx.slice(0,25);
     localStorage.setItem("jo_w_"+sameOwner,JSON.stringify(rec));
@@ -318,8 +451,7 @@ function setLimit(){
 }
 
 function togFreeze(){
-  wData.frozen=!wData.frozen;
-  saveWallet();renderWallet();
+  wData.frozen=!wData.frozen;saveWallet();renderWallet();
   document.getElementById("msg").innerText=wData.frozen?"❄️ Card Frozen!":"✅ Card Active!";
 }
 
@@ -341,36 +473,15 @@ function giveBonus(){
   document.getElementById("msg").innerText=`✅ +${amt} 🪙 Added!`;
 }
 
-function doGuest(){
-  let gid=localStorage.getItem("jo_guest_uid");
-  if(!gid){gid=String(Math.floor(1000000000+Math.random()*9000000000));localStorage.setItem("jo_guest_uid",gid);}
-  showBox("dash");document.getElementById("wTxt").innerText="⚡ GUEST WALLET";
-  document.getElementById("mPanel").classList.add("hidden");
-  initWallet("guest_"+gid,"GUEST_"+gid.slice(-4),false);
-}
-
 function togProf(){document.getElementById("pMenu").classList.toggle("hidden");}
-function doLogout(){document.getElementById("pMenu").classList.add("hidden");showBox("loginBox");}
+function doLogout(){document.getElementById("pMenu").classList.add("hidden");document.getElementById("lOtpSec").classList.add("hidden");showBox("loginBox");}
 function openTab(id){["sendSec","claimSec","pinSec"].forEach(s=>{if(s===id)document.getElementById(s).classList.toggle("hidden");else document.getElementById(s).classList.add("hidden");});}
 function flipCard(){flipped=!flipped;document.getElementById("vcFront").classList.toggle("hidden",flipped);document.getElementById("vcBack").classList.toggle("hidden",!flipped);}
 function copyCard(){navigator.clipboard?.writeText(curCard);document.getElementById("msg").innerText="📋 12-Digit Card ID Copied!";}
 function showBox(id){["loginBox","signBox","dash"].forEach(b=>document.getElementById(b).classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.getElementById("msg").innerText="";}
 
-function doSign(){
-  let n=encodeURIComponent(document.getElementById("sName").value.trim()),e=encodeURIComponent(document.getElementById("sEmail").value.trim()),p=encodeURIComponent(document.getElementById("sPass").value.trim());
-  if(!n||!e||!p)return alert("Saari details bharein!");
-  document.getElementById("msg").innerText="Creating Wallet ID...";
-  fetch(`${API}?action=signup&name=${n}&email=${e}&password=${p}`,{method:"GET",redirect:"follow"}).then(r=>r.text()).then(txt=>{let d=JSON.parse(txt);document.getElementById("msg").innerText=d.message;if(d.status=="success")showBox("loginBox");}).catch(()=>document.getElementById("msg").innerText="Server error!");
-}
-function doLogin(){
-  let id=document.getElementById("lId").value.trim().toLowerCase(),ps=document.getElementById("lPass").value.trim().toLowerCase();
-  if(!id||!ps)return alert("ID aur Password daalein!");
-  if(id=="vich62097"&&ps=="vich62097"){showBox("dash");document.getElementById("wTxt").innerText="👑 MASTER TREASURY";document.getElementById("mPanel").classList.remove("hidden");initWallet("vich62097","MASTER ADMIN",true);return;}
-  document.getElementById("msg").innerText="Connecting...";
-  fetch(`${API}?action=login&email=${encodeURIComponent(id)}&password=${encodeURIComponent(document.getElementById("lPass").value.trim())}`,{method:"GET",redirect:"follow"}).then(r=>r.text()).then(txt=>{let d=JSON.parse(txt);if(d.status=="success"){showBox("dash");document.getElementById("wTxt").innerText="MY WALLET";document.getElementById("mPanel").classList.add("hidden");initWallet(id,d.name,false);}else document.getElementById("msg").innerText=d.message;}).catch(()=>document.getElementById("msg").innerText="Server error!");
-}
 function saveCtrl(){localStorage.setItem("jo_n",document.getElementById("cNotice").value);localStorage.setItem("jo_ig",document.getElementById("cIg").value);localStorage.setItem("jo_fr",document.getElementById("cFreeze").value);document.getElementById("notice").innerText=document.getElementById("cNotice").value;renderWallet();document.getElementById("msg").innerText="✅ Settings Applied!";}
-document.getElementById("notice").innerText=localStorage.getItem("jo_n")||"⚡ JO PAY • SMART YOUTH WALLET ⚡";
+document.getElementById("notice").innerText=localStorage.getItem("jo_n")||"⚡ JO PAY • VERIFIED GMAIL WALLET ⚡";
 document.getElementById("cNotice").value=document.getElementById("notice").innerText;
 document.getElementById("cIg").value=localStorage.getItem("jo_ig")||DEFAULT_IG;
 document.getElementById("cFreeze").value=localStorage.getItem("jo_fr")||"active";
