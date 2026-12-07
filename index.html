@@ -36,16 +36,34 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 .act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .act-btn{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:600;color:#e2e8f0}
 .act-btn span{display:block;font-size:18px;margin-bottom:3px}
-.act-btn.qr-hi{background:linear-gradient(135deg,#0369a1,#4f46e5);border-color:#38bdf8;color:#fff}
+.act-btn.qr-hi{background:linear-gradient(135deg,#5b21b6,#0284c7);border-color:#38bdf8;color:#fff}
 .box{background:#0b1120;border:1px solid #334155;padding:12px;border-radius:14px;margin-top:10px}
 .tx-list{max-height:190px;overflow-y:auto;margin-top:6px}
 .tx-item{display:flex;justify-content:space-between;align-items:center;padding:9px 6px;border-bottom:1px solid #1e293b;font-size:12px}
 .scratch{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;padding:14px;border-radius:14px;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold;box-shadow:0 0 18px rgba(236,72,153,.4)}
 .red{background:linear-gradient(90deg,#dc2626,#991b1b)}.green{background:linear-gradient(90deg,#16a34a,#15803d)}
 
-/* QR Box & Scanner Styling */
-.qr-wrap{background:#fff;padding:14px;border-radius:16px;display:inline-flex;justify-content:center;align-items:center;margin:10px auto;box-shadow:0 0 20px rgba(56,189,248,.35)}
-#qrReader{width:100%;border-radius:14px;overflow:hidden;border:2px solid #38bdf8;margin-top:8px;background:#000}
+/* PhonePe-Style QR Standee Card */
+.pp-standee{background:#fff;color:#0f172a;border-radius:22px;padding:18px 16px;margin:8px auto;max-width:310px;box-shadow:0 12px 30px rgba(0,0,0,.65);border-top:7px solid #5f259f}
+.pp-brand{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:900;font-size:16px;color:#5f259f;letter-spacing:.5px}
+.pp-logo{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#5f259f,#0284c7);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.pp-qr-box{position:relative;display:inline-flex;justify-content:center;align-items:center;padding:12px;border:2px solid #e2e8f0;border-radius:16px;margin:12px 0;background:#fff}
+.pp-center-badge{position:absolute;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#5f259f,#0284c7);color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+/* PhonePe-Style Fullscreen Camera Scanner */
+#scanModal{position:fixed;inset:0;background:#050811;z-index:9000;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
+.scan-top{display:flex;justify-content:space-between;align-items:center;color:#fff}
+.scan-frame-wrap{position:relative;width:100%;max-width:340px;margin:auto;border-radius:22px;overflow:hidden;border:2px solid #38bdf8;box-shadow:0 0 30px rgba(56,189,248,.3)}
+#qrReader{width:100%;background:#000}
+.laser-line{position:absolute;left:8%;width:84%;height:3px;background:linear-gradient(90deg,transparent,#38bdf8,#a855f7,transparent);box-shadow:0 0 12px #38bdf8;animation:laserScan 2.1s infinite ease-in-out;pointer-events:none;z-index:10}
+@keyframes laserScan{0%,100%{top:14%}50%{top:84%}}
+
+/* PhonePe-Style Fullscreen Payment Receipt */
+#receiptModal{position:fixed;inset:0;background:linear-gradient(180deg,#15803d 0%,#064e3b 45%,#090d16 45%);z-index:9500;display:flex;flex-direction:column;align-items:center;padding:24px 16px;overflow-y:auto}
+.rcp-tick{width:74px;height:74px;border-radius:50%;background:#fff;color:#16a34a;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,.35);animation:popTick .45s cubic-bezier(.17,.89,.32,1.28)}
+@keyframes popTick{0%{transform:scale(0)}100%{transform:scale(1)}}
+.rcp-card{background:#0f172a;border:1px solid #334155;border-radius:20px;padding:18px;width:100%;max-width:400px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.rcp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1e293b;font-size:12px}
 
 /* Hello Welcome Animation Screen */
 #hello-screen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .7s ease,transform .7s ease}
@@ -67,6 +85,59 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
     <text x="50%" y="65%" text-anchor="middle" dominant-baseline="middle" class="hello-text">hello</text>
   </svg>
   <p id="hello-sub" style="color:#94a3b8;font-size:13px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase">WELCOME TO JO PAY</p>
+</div>
+
+<!-- PhonePe-Style Fullscreen QR Scanner -->
+<div id="scanModal" class="hidden">
+  <div class="scan-top">
+    <button onclick="stopScanner()" style="width:auto;margin:0;padding:8px 14px;background:#1e293b;font-size:13px">✕ Close</button>
+    <b style="font-size:15px;letter-spacing:.5px">Scan Any JO PAY QR</b>
+    <button id="torchBtn" onclick="toggleTorch()" style="width:auto;margin:0;padding:8px 12px;background:#1e293b;font-size:14px">🔦</button>
+  </div>
+
+  <div class="scan-frame-wrap">
+    <div class="laser-line"></div>
+    <div id="qrReader"></div>
+  </div>
+
+  <div style="max-width:340px;width:100%;margin:0 auto;text-align:center">
+    <p id="scanHint" style="color:#94a3b8;font-size:12px;margin:0 0 10px">Camera ko receiver ke QR code par rakhein</p>
+    <div style="display:flex;gap:8px">
+      <label style="flex:1;background:#1e293b;border:1px solid #38bdf8;padding:11px;border-radius:12px;font-size:12px;cursor:pointer;color:#38bdf8;font-weight:bold;text-align:center">
+        🖼️ Upload QR from Gallery
+        <input type="file" accept="image/*" onchange="scanQrFile(this)" style="display:none">
+      </label>
+      <button onclick="stopScanner();openMyQr()" style="flex:1;margin:0;padding:11px;font-size:12px;background:#5f259f">📱 Show My QR</button>
+    </div>
+  </div>
+</div>
+
+<!-- PhonePe-Style Fullscreen Payment Success Receipt -->
+<div id="receiptModal" class="hidden">
+  <div class="rcp-tick">✓</div>
+  <h2 style="-webkit-text-fill-color:#fff;color:#fff;margin:12px 0 4px;font-size:20px">Payment Successful</h2>
+  <p id="rcpTime" style="color:#bbf7d0;font-size:12px;margin:0">Just Now</p>
+  <div style="font-size:36px;font-weight:900;color:#fff;margin-top:10px">🪙 <span id="rcpAmt">0</span></div>
+
+  <div class="rcp-card">
+    <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #1e293b">
+      <div id="rcpAvatar" style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#5f259f,#0284c7);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px">U</div>
+      <div>
+        <small style="color:#94a3b8;font-size:10px">PAID TO</small>
+        <div id="rcpToName" style="font-weight:bold;font-size:14px;color:#fff">USER</div>
+        <div id="rcpToCard" style="font-size:11px;color:#38bdf8;font-family:monospace">7xxx xxxx xxxx</div>
+      </div>
+    </div>
+    <div class="rcp-row"><span style="color:#94a3b8">Transaction ID</span><b id="rcpTxnId" style="color:#fde047;font-family:monospace">JOP000000</b></div>
+    <div class="rcp-row"><span style="color:#94a3b8">Payment Mode</span><b>JO PAY QR / Card</b></div>
+    <div class="rcp-row" style="border:none"><span style="color:#94a3b8">Note</span><b id="rcpNote">Payment</b></div>
+    <div id="rcpVoucherBox" class="hidden" style="background:rgba(245,158,11,.14);border:1px solid #f59e0b;padding:9px;border-radius:10px;margin-top:8px;font-size:11px;color:#fde047;word-break:break-all"></div>
+  </div>
+
+  <div style="display:flex;gap:8px;width:100%;max-width:400px;margin-top:14px">
+    <button onclick="closeReceipt(true)" style="margin:0;background:#1e293b;border:1px solid #38bdf8">💸 Pay Again</button>
+    <button onclick="closeReceipt(false)" class="green" style="margin:0">DONE</button>
+  </div>
 </div>
 
 <div class="card">
@@ -141,11 +212,11 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
-    <!-- 6-Button Action Grid: Scan QR + My Account QR + Pay + Claim + PIN + Freeze -->
+    <!-- PhonePe Style Action Buttons -->
     <div class="act-grid">
-      <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan QR</div>
+      <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan Any QR</div>
       <div class="act-btn qr-hi" onclick="openMyQr()"><span>📱</span>My QR</div>
-      <div class="act-btn" onclick="openTab('sendSec')"><span>💸</span>Pay / Send</div>
+      <div class="act-btn" onclick="openTab('sendSec')"><span>💸</span>To Card ID</div>
       <div class="act-btn" onclick="openTab('claimSec')"><span>🎁</span>Claim Pay</div>
       <div class="act-btn" onclick="openTab('pinSec')"><span>🔐</span>PIN & Limit</div>
       <div class="act-btn" onclick="togFreeze()"><span>❄️</span>Freeze</div>
@@ -161,43 +232,44 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       🎁 TAP TO SCRATCH CASHBACK REWARD!
     </div>
 
-    <!-- Unique Account QR Code Section -->
-    <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#38bdf8">
-      <b style="font-size:13px;color:#38bdf8;display:block">📱 AAPKA PERSONAL RECEIVE QR</b>
-      <small style="color:#94a3b8;font-size:11px;display:block;margin-top:2px" id="qrOwnerLbl">USER • 7700 5249 1711</small>
-      <div class="qr-wrap"><div id="myQrCanvas"></div></div>
-      <small style="color:#fde047;font-size:11px;display:block">Is QR ko scan karke koi bhi aapko seedha Coins bhej sakta hai</small>
+    <!-- PhonePe-Style Personal Receive QR Standee -->
+    <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#a855f7">
+      <div class="pp-standee">
+        <div class="pp-brand"><span class="pp-logo">JO</span> JO PAY</div>
+        <div style="font-size:11px;color:#475569;font-weight:700;margin-top:2px">ACCEPTED HERE</div>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:6px" id="qrOwnerName">USER</div>
+        <div class="pp-qr-box">
+          <div id="myQrCanvas"></div>
+          <div class="pp-center-badge">JO</div>
+        </div>
+        <div style="font-family:monospace;font-size:13px;font-weight:bold;color:#334155" id="qrOwnerCard">7700 5249 1711</div>
+        <div style="font-size:10px;color:#64748b;margin-top:3px">Scan & Pay using any JO PAY App</div>
+      </div>
       <div style="display:flex;gap:6px;margin-top:8px">
-        <button onclick="downloadMyQr()" style="margin:0;padding:8px;font-size:11px;background:#0284c7">⬇️ Save QR Image</button>
-        <button onclick="closeAllTabs()" class="red" style="margin:0;padding:8px;font-size:11px">✕ Close</button>
+        <button onclick="downloadMyQr()" style="margin:0;padding:9px;font-size:12px;background:#5f259f">⬇️ Download QR</button>
+        <button onclick="shareMyQr()" style="margin:0;padding:9px;font-size:12px;background:#0284c7">📤 Share ID</button>
+        <button onclick="closeAllTabs()" class="red" style="margin:0;padding:9px;font-size:12px;width:32%">✕</button>
       </div>
     </div>
 
-    <!-- Live Camera QR Code Scanner Section -->
-    <div id="scanSec" class="box hidden" style="text-align:center;border-color:#38bdf8">
-      <b style="font-size:13px;color:#38bdf8;display:block">📷 SCAN JO PAY QR CODE</b>
-      <small style="color:#94a3b8;font-size:11px;display:block">Receiver ke QR par camera rakhein</small>
-      <div id="qrReader"></div>
-      <div style="margin-top:8px">
-        <label style="display:block;background:#1e293b;border:1px solid #334155;padding:9px;border-radius:10px;font-size:12px;cursor:pointer;color:#38bdf8;font-weight:600">
-          🖼️ Gallery se QR Image Scan Karein
-          <input type="file" accept="image/*" onchange="scanQrFile(this)" style="display:none">
-        </label>
-      </div>
-      <button onclick="stopScanner()" class="red" style="padding:8px;font-size:12px">⏹️ STOP SCANNER</button>
-    </div>
-
+    <!-- Pay / Send Box (Auto-fills on QR Scan like PhonePe) -->
     <div id="sendSec" class="box hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
-        <b style="font-size:12px;color:#38bdf8">💸 Pay to 12-Digit Card</b>
-        <span onclick="openScanner()" style="font-size:11px;color:#fde047;cursor:pointer;text-decoration:underline">📷 Scan QR</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b style="font-size:12px;color:#38bdf8">💸 Send JO Coins</b>
+        <span onclick="openScanner()" style="font-size:11px;color:#fde047;cursor:pointer;font-weight:bold">📷 Scan QR</span>
       </div>
-      <div id="scanBadge" class="hidden" style="background:rgba(74,222,128,.15);border:1px solid #4ade80;color:#4ade80;padding:6px 8px;border-radius:8px;font-size:11px;margin-bottom:5px;font-weight:bold"></div>
+      <div id="scanBadge" class="hidden" style="display:flex;align-items:center;gap:10px;background:rgba(95,37,159,.28);border:1px solid #a855f7;padding:9px;border-radius:12px;margin-bottom:7px">
+        <div id="payRecAv" style="width:36px;height:36px;border-radius:50%;background:#5f259f;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center">U</div>
+        <div style="flex:1">
+          <div id="payRecName" style="font-size:13px;font-weight:bold;color:#fff">VERIFIED USER</div>
+          <div id="payRecSub" style="font-size:11px;color:#4ade80">● Banking Name Verified</div>
+        </div>
+      </div>
       <input id="toCard" placeholder="Receiver 12-Digit Card (7xxx xxxx xxxx)">
-      <input id="sendAmt" type="number" placeholder="Coins Amount (🪙)">
-      <input id="sendNote" placeholder="Note (e.g. Party, Split Bill)">
+      <input id="sendAmt" type="number" placeholder="Enter Amount (🪙)" style="font-size:16px;font-weight:bold">
+      <input id="sendNote" placeholder="Add a message (Optional)">
       <input id="payPin" type="password" maxlength="4" placeholder="Enter 4-Digit Wallet PIN (Default: 1234)">
-      <button onclick="sendMoney()" class="green" style="padding:9px">PAY NOW</button>
+      <button onclick="sendMoney()" class="green" style="padding:11px;font-size:14px">PROCEED TO PAY</button>
       <div id="txCode" style="font-size:11px;color:#fde047;margin-top:6px;word-break:break-all"></div>
     </div>
 
@@ -217,7 +289,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="font-size:12px;color:#38bdf8">📜 WALLET PASSBOOK</b>
+        <b style="font-size:12px;color:#38bdf8">📜 HISTORY / PASSBOOK</b>
         <small style="color:#94a3b8;font-size:10px">TRANSACTIONS</small>
       </div>
       <div id="txList" class="tx-list"></div>
@@ -250,8 +322,21 @@ const EJS_TEMPLATE_ID="template_smpk9zt";
 
 if(window.emailjs){emailjs.init(EJS_PUBLIC_KEY);}
 
-let genOtp="",otpTarget="",otpExp=0,html5Qr=null;
+let genOtp="",otpTarget="",otpExp=0,html5Qr=null,torchOn=false,scannedReceiverName="";
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
+
+function playPayChime(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=ctx.createOscillator();const gain=ctx.createGain();
+    osc.type="sine";osc.frequency.setValueAtTime(587.33,ctx.currentTime);
+    osc.frequency.setValueAtTime(880,ctx.currentTime+0.12);
+    gain.gain.setValueAtTime(0.18,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.45);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+0.45);
+  }catch(e){}
+}
 
 function playHelloWelcome(userLabel, callback){
   const scr=document.getElementById("hello-screen");
@@ -441,7 +526,8 @@ function initWallet(uid,name,isMaster){
   document.getElementById("vcNum").innerText=curCard;
   document.getElementById("pmId").innerText=curCard;
   document.getElementById("vcCvv").innerText="7"+cardKey.slice(-2);
-  document.getElementById("qrOwnerLbl").innerText=uName+" • "+curCard;
+  document.getElementById("qrOwnerName").innerText=uName;
+  document.getElementById("qrOwnerCard").innerText=curCard;
 
   let raw=localStorage.getItem("jo_w_"+uKey);
   if(raw){
@@ -455,14 +541,13 @@ function initWallet(uid,name,isMaster){
   renderWallet();
 }
 
-// Unique QR Code Generator per Account
 function generateAccountQr(){
   const box=document.getElementById("myQrCanvas");
   box.innerHTML="";
   let cardKey=curCard.replace(/\s/g,"");
   let payload=`JOPAY:${cardKey}:${uName}`;
   if(window.QRCode){
-    new QRCode(box,{text:payload,width:185,height:185,colorDark:"#090d16",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+    new QRCode(box,{text:payload,width:190,height:190,colorDark:"#0f172a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
   }
 }
 
@@ -484,27 +569,39 @@ function downloadMyQr(){
   a.click();
 }
 
-// Live QR Scanner Functions
+function shareMyQr(){
+  let shareTxt=`Pay me on JO PAY!\nName: ${uName}\nCard ID: ${curCard}\nQR Code: JOPAY:${curCard.replace(/\s/g,"")}:${uName}`;
+  if(navigator.share){navigator.share({title:"JO PAY QR",text:shareTxt}).catch(()=>{});}
+  else{navigator.clipboard?.writeText(shareTxt);document.getElementById("msg").innerText="📋 JO PAY ID Copied to Share!";}
+}
+
 function openScanner(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Scan & Pay blocked.");
   closeAllTabs();
-  document.getElementById("scanSec").classList.remove("hidden");
-  document.getElementById("msg").innerText="📷 Camera shuru ho raha hai...";
+  torchOn=false;
+  document.getElementById("scanModal").classList.remove("hidden");
+  document.getElementById("scanHint").innerText="Camera khul raha hai...";
   if(!window.Html5Qrcode){
-    document.getElementById("msg").innerText="Scanner library load nahi hui! Internet check karein.";
+    document.getElementById("scanHint").innerText="Scanner library load nahi hui!";
     return;
   }
   html5Qr=new Html5Qrcode("qrReader");
   html5Qr.start(
     {facingMode:"environment"},
-    {fps:10,qrbox:{width:220,height:220}},
+    {fps:12,qrbox:{width:230,height:230}},
     (decodedText)=>handleScannedQr(decodedText),
     ()=>{}
   ).then(()=>{
-    document.getElementById("msg").innerText="📷 QR Code ko frame ke andar rakhein";
+    document.getElementById("scanHint").innerText="Receiver ke JO PAY QR code par camera rakhein";
   }).catch(()=>{
-    document.getElementById("msg").innerText="⚠️ Camera permission nahi mili — neeche Gallery se QR scan karein.";
+    document.getElementById("scanHint").innerText="⚠️ Camera blocked — neeche 'Upload QR from Gallery' chunein";
   });
+}
+
+function toggleTorch(){
+  if(!html5Qr)return;
+  torchOn=!torchOn;
+  try{html5Qr.applyVideoConstraints({advanced:[{torch:torchOn}]});}catch(e){alert("Flashlight is device par supported nahi hai.");}
 }
 
 function stopScanner(){
@@ -512,7 +609,7 @@ function stopScanner(){
     try{html5Qr.stop().then(()=>html5Qr.clear()).catch(()=>{});}catch(e){}
     html5Qr=null;
   }
-  document.getElementById("scanSec").classList.add("hidden");
+  document.getElementById("scanModal").classList.add("hidden");
 }
 
 function scanQrFile(input){
@@ -545,17 +642,18 @@ function handleScannedQr(rawText){
   }
   stopScanner();
   closeAllTabs();
+  scannedReceiverName=recName;
   document.getElementById("sendSec").classList.remove("hidden");
   document.getElementById("toCard").value=formatCard12(targetCard);
-  const badge=document.getElementById("scanBadge");
-  badge.innerText=`✅ Verified QR: ${recName} (${formatCard12(targetCard)})`;
-  badge.classList.remove("hidden");
-  document.getElementById("msg").innerText="✅ QR Scanned! Ab Coins amount aur PIN daalein.";
+  document.getElementById("payRecAv").innerText=(recName.charAt(0)||"U").toUpperCase();
+  document.getElementById("payRecName").innerText=recName.toUpperCase();
+  document.getElementById("payRecSub").innerText=`● Verified Card: ${formatCard12(targetCard)}`;
+  document.getElementById("scanBadge").classList.remove("hidden");
   document.getElementById("sendAmt").focus();
 }
 
 function closeAllTabs(){
-  ["sendSec","claimSec","pinSec","myQrSec","scanSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+  ["sendSec","claimSec","pinSec","myQrSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
 }
 
 function isFrozen(){return localStorage.getItem("jo_fr")=="frozen"||Boolean(wData.frozen);}
@@ -575,39 +673,69 @@ function sendMoney(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Payment blocked.");
   let to=document.getElementById("toCard").value.trim(),toKey=to.replace(/\s/g,""),myKey=curCard.replace(/\s/g,"");
   let amt=+document.getElementById("sendAmt").value,pin=document.getElementById("payPin").value.trim();
-  let note=document.getElementById("sendNote").value.trim()||"Card Transfer";
+  let note=document.getElementById("sendNote").value.trim()||"QR / Card Transfer";
 
   if(!to.startsWith("7")||toKey.length!=12||toKey===myKey)return alert("7 se shuru hone wala valid 12-Digit Card daalein!");
   if(amt<=0||amt>wData.bal)return alert("Valid Coins amount daalein!");
   if(amt>(wData.lim||5000))return alert(`⚠️ Single Payment Limit ${wData.lim||5000} 🪙 se zyada hai!`);
   if(pin!==String(wData.pin||"1234"))return alert("❌ Galat 4-Digit PIN!");
 
-  wData.bal=Number(wData.bal)-amt;
-  wData.tx.unshift({t:"Paid to "+to.slice(-4),n:note,a:amt,s:"-",d:nowTime()});
-  wData.tx=wData.tx.slice(0,25);
-  saveWallet();
-
   let sameOwner=localStorage.getItem("jo_owner_"+toKey);
+  let recDisplayName=scannedReceiverName||("Card •••• "+to.slice(-4));
+  let voucherMsg="";
+
+  wData.bal=Number(wData.bal)-amt;
+
   if(sameOwner && localStorage.getItem("jo_w_"+sameOwner)){
     let rec=JSON.parse(localStorage.getItem("jo_w_"+sameOwner));
+    recDisplayName=rec.name||recDisplayName;
     rec.bal=Number(rec.bal||0)+amt;if(!rec.tx)rec.tx=[];
     rec.tx.unshift({t:"Received from "+uName,n:note,a:amt,s:"+",d:nowTime()});
     rec.tx=rec.tx.slice(0,25);
     localStorage.setItem("jo_w_"+sameOwner,JSON.stringify(rec));
-    document.getElementById("txCode").innerHTML=`✅ Instant Paid <b>${amt} 🪙</b> to <b>${rec.name} (${to})</b>!`;
   }else{
     let code="JO-PAY-"+btoa(toKey+":"+amt+":"+Date.now());
     navigator.clipboard?.writeText(code);
-    document.getElementById("txCode").innerHTML=`✅ <b>${amt} 🪙</b> Paid! Yeh Payment Code receiver ko bhejein (Copied):<br><b>${code}</b>`;
+    voucherMsg=`🎁 Cross-Device Claim Code (Copied): <b>${code}</b>`;
   }
 
+  wData.tx.unshift({t:"Paid to "+recDisplayName,n:note,a:amt,s:"-",d:nowTime()});
+  wData.tx=wData.tx.slice(0,25);
+  saveWallet();
   renderWallet();
+
+  // Show PhonePe-style Fullscreen Payment Receipt
+  let txnId="JOP"+Date.now().toString().slice(-8);
+  document.getElementById("rcpTime").innerText=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+" • "+nowTime();
+  document.getElementById("rcpAmt").innerText=amt.toLocaleString("en-IN");
+  document.getElementById("rcpAvatar").innerText=(recDisplayName.charAt(0)||"U").toUpperCase();
+  document.getElementById("rcpToName").innerText=recDisplayName;
+  document.getElementById("rcpToCard").innerText=formatCard12(toKey);
+  document.getElementById("rcpTxnId").innerText=txnId;
+  document.getElementById("rcpNote").innerText=note;
+
+  const vBox=document.getElementById("rcpVoucherBox");
+  if(voucherMsg){vBox.innerHTML=voucherMsg;vBox.classList.remove("hidden");}
+  else{vBox.classList.add("hidden");}
+
+  playPayChime();
+  document.getElementById("receiptModal").classList.remove("hidden");
+
   document.getElementById("sendAmt").value="";document.getElementById("sendNote").value="";document.getElementById("payPin").value="";
-  document.getElementById("scanBadge").classList.add("hidden");
   pendingCashback=Math.floor(5+Math.random()*20);
   document.getElementById("scratchBox").classList.remove("hidden");
   document.getElementById("scratchBox").innerText="🎁 TAP TO SCRATCH CASHBACK REWARD!";
-  document.getElementById("msg").innerText="💸 Payment Successful!";
+}
+
+function closeReceipt(payAgain){
+  document.getElementById("receiptModal").classList.add("hidden");
+  if(!payAgain){
+    scannedReceiverName="";
+    document.getElementById("scanBadge").classList.add("hidden");
+    closeAllTabs();
+  }else{
+    document.getElementById("sendAmt").focus();
+  }
 }
 
 function claimMoney(){
