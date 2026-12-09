@@ -62,8 +62,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 .rcp-card{background:#0f172a;border:1px solid #334155;border-radius:20px;padding:18px;width:100%;max-width:400px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .rcp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1e293b;font-size:12px}
 
-/* Live Incoming Payment Toast */
-#liveToast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#16a34a,#0284c7);color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:bold;z-index:9800;box-shadow:0 10px 25px rgba(0,0,0,.6);border:1px solid #bbf7d0;text-align:center;max-width:92vw}
+#liveToast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#16a34a,#0284c7);color:#fff;padding:13px 18px;border-radius:16px;font-size:13px;font-weight:bold;z-index:9800;box-shadow:0 10px 25px rgba(0,0,0,.7);border:1px solid #bbf7d0;text-align:center;max-width:92vw}
 
 #hello-screen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .7s ease,transform .7s ease}
 .hello-svg{width:290px;max-width:82vw}
@@ -175,7 +174,10 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
         <small style="color:#4ade80;font-size:10px;display:block">● LIVE INSTANT PAY</small>
         <b id="wTxt" style="font-size:15px;color:#38bdf8">MY WALLET</b>
       </div>
-      <div class="p-btn" id="pAvatar" onclick="togProf()">👤</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button id="notifPermBtn" onclick="enablePhoneNotifications(true)" style="width:auto;margin:0;padding:7px 10px;font-size:11px;background:#1e293b;border:1px solid #38bdf8">🔔 Notify</button>
+        <div class="p-btn" id="pAvatar" onclick="togProf()">👤</div>
+      </div>
       <div id="pMenu" class="p-menu hidden">
         <div style="font-size:12px;font-weight:bold;color:#38bdf8" id="pmName">USER</div>
         <div style="font-size:10px;color:#94a3b8;margin:3px 0 8px" id="pmId">7700 5249 1711</div>
@@ -214,7 +216,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
-    <!-- Clean PhonePe-Style 6-Button Grid -->
     <div class="act-grid">
       <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan QR</div>
       <div class="act-btn qr-hi" onclick="openMyQr()"><span>📤</span>My / Send QR</div>
@@ -235,7 +236,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       🎁 TAP TO SCRATCH CASHBACK REWARD!
     </div>
 
-    <!-- Personal QR Standee Section -->
     <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#a855f7">
       <div class="pp-standee">
         <div class="pp-brand"><span class="pp-logo">JO</span> JO PAY</div>
@@ -255,7 +255,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
-    <!-- Payment Request Link Section -->
     <div id="linkSec" class="box hidden" style="border-color:#38bdf8">
       <b style="font-size:13px;color:#38bdf8;display:block;margin-bottom:4px">🔗 Create Payment Request Link</b>
       <small style="color:#94a3b8;font-size:11px;display:block;margin-bottom:6px">Link banakar bhejein — click karte hi direct payment khulegi</small>
@@ -271,7 +270,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
-    <!-- Direct Send Money Section -->
     <div id="sendSec" class="box hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
         <b style="font-size:12px;color:#38bdf8">💸 Direct Instant Pay</b>
@@ -328,9 +326,8 @@ const API="https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBG
 const FB_DB="https://jo-pay-e1c06-default-rtdb.asia-southeast1.firebasedatabase.app";
 const DEFAULT_IG="https://www.instagram.com/nishant__official__1";
 const ADMIN_GMAIL="chc216082@gmail.com";
-const APP_BASE_URL="https://nishant18084.github.io/JO-PAY/";
+const APP_BASE_URL="https://nishant18084.github.io/Jo/";
 
-// EmailJS Live Configuration
 const EJS_PUBLIC_KEY="Iae131vFJp6nnO2NV";
 const EJS_SERVICE_ID="service_avgbdwv";
 const EJS_TEMPLATE_ID="template_smpk9zt";
@@ -340,6 +337,57 @@ if(window.emailjs){emailjs.init({publicKey:EJS_PUBLIC_KEY});}
 let genOtp="",otpTarget="",otpExp=0,html5Qr=null,torchOn=false,scannedReceiverName="";
 let pendingPayReq=null,syncTimer=null,isSyncing=false;
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
+
+// Phone System Notification Engine (Works in Android Chrome, PWA & WebView)
+async function enablePhoneNotifications(manualClick){
+  if(!("Notification" in window)){
+    if(manualClick)alert("Is device/browser par system notification supported nahi hai.");
+    return;
+  }
+  if(Notification.permission==="granted"){
+    document.getElementById("notifPermBtn").innerText="🔔 ON";
+    document.getElementById("notifPermBtn").style.borderColor="#4ade80";
+    if(manualClick)showLiveToast("🔔 Phone Notifications Already Active!");
+    return;
+  }
+  try{
+    let perm=await Notification.requestPermission();
+    if(perm==="granted"){
+      document.getElementById("notifPermBtn").innerText="🔔 ON";
+      document.getElementById("notifPermBtn").style.borderColor="#4ade80";
+      sendSystemNotification("🔔 JO PAY Alerts Active","Ab har payment send aur receive par phone notification aayega!");
+    }else if(manualClick){
+      alert("⚠️ Phone Settings > Apps > JO PAY > Notifications ko Allow karein.");
+    }
+  }catch(e){}
+}
+
+function sendSystemNotification(title, bodyText){
+  // Always show in-app banner + vibrate phone
+  showLiveToast(`${title}: ${bodyText}`);
+  try{navigator.vibrate?.([200,100,250]);}catch(e){}
+
+  // Fire Android/System Status Bar Notification
+  if("Notification" in window && Notification.permission==="granted"){
+    try{
+      if(navigator.serviceWorker && navigator.serviceWorker.ready){
+        navigator.serviceWorker.ready.then(reg=>{
+          reg.showNotification(title,{
+            body:bodyText,
+            icon:"icon.png",
+            badge:"icon.png",
+            vibrate:[200,100,250],
+            tag:"jopay-"+Date.now()
+          });
+        }).catch(()=>{
+          new Notification(title,{body:bodyText,icon:"icon.png"});
+        });
+      }else{
+        new Notification(title,{body:bodyText,icon:"icon.png"});
+      }
+    }catch(e){}
+  }
+}
 
 (function checkIncomingPayLink(){
   try{
@@ -563,7 +611,6 @@ function formatCard12(raw12){
 function nowTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function saveWallet(){if(uKey)localStorage.setItem("jo_w_"+uKey,JSON.stringify(wData));}
 
-// Register User Profile in Firebase Cloud Directory so any device can verify name & send instant funds
 async function registerCloudDirectory(cardKey, name){
   try{
     await fetch(`${FB_DB}/users/${cardKey}.json`,{
@@ -574,7 +621,7 @@ async function registerCloudDirectory(cardKey, name){
   }catch(e){}
 }
 
-// Auto-Sync Incoming Payments from Firebase Realtime Database (PhonePe-style Instant Credit)
+// Auto-Sync Incoming Payments & Trigger Receiver Phone Notification
 async function syncIncomingPayments(manual){
   if(!curCard || isSyncing)return;
   isSyncing=true;
@@ -583,7 +630,7 @@ async function syncIncomingPayments(manual){
     let res=await fetch(`${FB_DB}/inbox/${cardKey}.json`);
     let data=await res.json();
     if(data && typeof data==="object"){
-      let addedTotal=0,lastSender="";
+      let addedTotal=0,lastSender="",lastNote="";
       for(const [txId, tx] of Object.entries(data)){
         if(!tx || !tx.amt)continue;
         let amt=Number(tx.amt);
@@ -598,8 +645,8 @@ async function syncIncomingPayments(manual){
           });
           addedTotal+=amt;
           lastSender=tx.fromName||"JO PAY USER";
+          lastNote=tx.note||"";
         }
-        // Delete claimed inbox entry from cloud after crediting locally
         await fetch(`${FB_DB}/inbox/${cardKey}/${txId}.json`,{method:"DELETE"});
       }
       if(addedTotal>0){
@@ -607,7 +654,11 @@ async function syncIncomingPayments(manual){
         saveWallet();
         renderWallet();
         playPayChime();
-        showLiveToast(`💰 Received +${addedTotal.toLocaleString("en-IN")} 🪙 from ${lastSender}!`);
+        // Send Phone System Notification to Receiver
+        sendSystemNotification(
+          "💰 JO PAY • Money Received!",
+          `+${addedTotal.toLocaleString("en-IN")} 🪙 received from ${lastSender}${lastNote?" ("+lastNote+")":""}`
+        );
       }else if(manual){
         document.getElementById("msg").innerText="✅ Wallet Up to Date!";
       }
@@ -647,7 +698,9 @@ async function initWallet(uid,name,isMaster){
   generateAccountQr();
   renderWallet();
 
-  // Register in cloud directory & start live 3-second incoming payment sync
+  // Request phone notification permission automatically on wallet open
+  enablePhoneNotifications(false);
+
   registerCloudDirectory(cardKey, uName);
   await syncIncomingPayments(false);
   if(syncTimer)clearInterval(syncTimer);
@@ -660,7 +713,6 @@ async function initWallet(uid,name,isMaster){
   }
 }
 
-// Auto-lookup Receiver Name from Firebase when typing 12-digit Card ID
 async function lookupReceiverName(){
   let raw=document.getElementById("toCard").value.replace(/\D/g,"");
   if(raw.length===12 && raw.startsWith("7") && raw!==curCard.replace(/\s/g,"")){
@@ -943,7 +995,7 @@ function renderWallet(){
   document.getElementById("txList").innerHTML=wData.tx.length?wData.tx.map(x=>`<div class="tx-item"><div><b>${x.t}</b><br><small style="color:#94a3b8">${x.n} • ${x.d}</small></div><b style="color:${x.s=='+'?'#4ade80':'#f87171'}">${x.s}${x.a} 🪙</b></div>`).join(""):"<p style='text-align:center;color:#64748b;font-size:12px'>No transactions yet</p>";
 }
 
-// Direct Automatic Cross-Device Payment via Firebase Realtime Database
+// Direct Automatic Payment + Sender & Receiver Phone System Notifications
 async function sendMoney(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Payment blocked.");
   let to=document.getElementById("toCard").value.trim(),toKey=to.replace(/\s/g,""),myKey=curCard.replace(/\s/g,"");
@@ -963,7 +1015,6 @@ async function sendMoney(){
   let recDisplayName=scannedReceiverName||("Card •••• "+to.slice(-4));
 
   try{
-    // Push directly into receiver's Firebase inbox for automatic credit on any phone
     let pushRes=await fetch(`${FB_DB}/inbox/${toKey}/${txnId}.json`,{
       method:"PUT",
       headers:{"Content-Type":"application/json"},
@@ -978,14 +1029,18 @@ async function sendMoney(){
     });
     if(!pushRes.ok)throw new Error("Cloud transfer failed");
 
-    // Deduct from sender & save passbook
     wData.bal=Number(wData.bal)-amt;
     wData.tx.unshift({t:"Paid to "+recDisplayName,n:note,a:amt,s:"-",d:nowTime()});
     wData.tx=wData.tx.slice(0,30);
     saveWallet();
     renderWallet();
 
-    // Show PhonePe-Style Fullscreen Receipt
+    // Trigger Phone System Notification for Sender
+    sendSystemNotification(
+      "💸 JO PAY • Payment Sent",
+      `You sent ${amt.toLocaleString("en-IN")} 🪙 to ${recDisplayName} (Txn: ${txnId})`
+    );
+
     document.getElementById("rcpTime").innerText=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+" • "+nowTime();
     document.getElementById("rcpAmt").innerText=amt.toLocaleString("en-IN");
     document.getElementById("rcpAvatar").innerText=(recDisplayName.charAt(0)||"U").toUpperCase();
@@ -1002,7 +1057,7 @@ async function sendMoney(){
     document.getElementById("scratchBox").classList.remove("hidden");
     document.getElementById("scratchBox").innerText="🎁 TAP TO SCRATCH CASHBACK REWARD!";
   }catch(e){
-    alert("❌ Payment fail ho gayi! Internet ya Firebase Realtime Database Rules (test mode) check karein.");
+    alert("❌ Payment fail ho gayi! Internet ya Firebase Realtime Database Rules check karein.");
   }finally{
     btn.disabled=false;
     btn.innerText="PROCEED TO PAY";
