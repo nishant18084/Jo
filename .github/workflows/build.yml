@@ -16,13 +16,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Prepare Minimal Web Shell
         run: |
@@ -31,8 +31,14 @@ jobs:
 
       - name: Initialize Capacitor Android Project (Live URL Mode)
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          cat << 'EOF' > package.json
+          {
+            "name": "jo-pay-wallet",
+            "version": "1.0.0",
+            "private": true
+          }
+          EOF
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "JO PAY" "com.jopay.wallet" --web-dir=www
           node -e '
             const fs = require("fs");
@@ -44,7 +50,18 @@ jobs:
 
       - name: Inject Notification, Camera & Internet Permissions
         run: |
-          sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET" \/>\n<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" \/>\n<uses-permission android:name="android.permission.CAMERA" \/>\n<uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n<uses-permission android:name="android.permission.VIBRATE" \/>\n<application/' android/app/src/main/AndroidManifest.xml
+          python3 -c '
+          p = "android/app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          perms = """    <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.CAMERA" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+          """
+          s = s.replace("<application", perms + "    <application", 1)
+          open(p, "w").write(s)
+          '
 
       - name: Sync & Build Debug APK
         run: |
