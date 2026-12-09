@@ -48,14 +48,12 @@ jobs:
           '
           npx cap add android
 
-      - name: Inject Notification, Camera & Internet Permissions
+      - name: Inject Notification & Camera Permissions
         run: |
           python3 -c '
           p = "android/app/src/main/AndroidManifest.xml"
           s = open(p).read()
-          perms = """    <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <uses-permission android:name="android.permission.CAMERA" />
+          perms = """    <uses-permission android:name="android.permission.CAMERA" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.VIBRATE" />
           """
