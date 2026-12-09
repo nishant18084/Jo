@@ -230,7 +230,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       🎁 TAP TO SCRATCH CASHBACK REWARD!
     </div>
 
-    <!-- Send / Save QR Standee Section -->
     <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#a855f7">
       <div class="pp-standee">
         <div class="pp-brand"><span class="pp-logo">JO</span> JO PAY</div>
@@ -241,7 +240,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
           <div class="pp-center-badge">JO</div>
         </div>
         <div style="font-family:monospace;font-size:13px;font-weight:bold;color:#334155" id="qrOwnerCard">7700 5249 1711</div>
-        <div style="font-size:10px;color:#64748b;margin-top:3px">Scan & Pay using any JO PAY App</div>
+        <div style="font-size:10px;color:#64748b;margin-top:3px">Scan & Pay using Phone Camera or JO PAY App</div>
       </div>
       <div style="display:flex;gap:6px;margin-top:8px">
         <button onclick="exportQrAction('share')" style="margin:0;padding:10px;font-size:12px;background:#16a34a">📤 Send QR</button>
@@ -250,7 +249,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
-    <!-- Create Payment Link Section -->
     <div id="linkSec" class="box hidden" style="border-color:#38bdf8">
       <b style="font-size:13px;color:#38bdf8;display:block;margin-bottom:4px">🔗 Create Payment Request Link</b>
       <small style="color:#94a3b8;font-size:11px;display:block;margin-bottom:6px">Link banakar WhatsApp par bhejein — click karte hi payment khulegi</small>
@@ -593,7 +591,6 @@ function initWallet(uid,name,isMaster){
   }
 }
 
-// Payment Link Generator & Handler
 function getBaseAppUrl(){
   let loc=window.location.href.split("?")[0].split("#")[0];
   return loc.startsWith("http")?loc:APP_BASE_URL;
@@ -661,19 +658,19 @@ function fillPayForm(targetCard12, recName, amt, note){
   else document.getElementById("sendAmt").focus();
 }
 
-// Bulletproof QR Code Generator + APK Save/Send Fix
+// Universal URL QR Generator (Works with Google Lens, Phone Camera, AND JO PAY Scanner)
 function generateAccountQr(){
   const box=document.getElementById("myQrCanvas");
   box.innerHTML="";
   let cardKey=curCard.replace(/\s/g,"");
-  let payload=`JOPAY:${cardKey}:${uName}`;
+  let qrUrl=`${getBaseAppUrl()}?pay=${cardKey}&name=${encodeURIComponent(uName)}`;
   if(window.QRCode){
-    new QRCode(box,{text:payload,width:190,height:190,colorDark:"#0f172a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+    new QRCode(box,{text:qrUrl,width:190,height:190,colorDark:"#0f172a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
   }else{
     let fallbackImg=document.createElement("img");
     fallbackImg.crossOrigin="anonymous";
     fallbackImg.width=190;fallbackImg.height=190;
-    fallbackImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+    fallbackImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrUrl)}`;
     box.appendChild(fallbackImg);
   }
 }
@@ -736,7 +733,7 @@ function drawStandeeFromElement(qrEl){
   ctx.fillText(curCard,180,375);
   ctx.fillStyle="#64748b";
   ctx.font="12px Arial";
-  ctx.fillText("Scan & Pay using JO PAY App",180,405);
+  ctx.fillText("Scan & Pay using Phone Camera or JO PAY",180,405);
   return out;
 }
 
@@ -746,7 +743,6 @@ async function exportQrAction(mode){
   let shareTxt=`Pay ${uName} on JO PAY!\nCard ID: ${curCard}\nDirect Pay Link: ${quickLink}`;
   let outCanvas=await renderStandeeCanvas();
 
-  // Try Native File Share first (Works in Android APK for both Send & Save to Gallery)
   if(outCanvas && navigator.share){
     outCanvas.toBlob(async(blob)=>{
       if(blob){
@@ -783,11 +779,10 @@ function fallbackQrExport(canvas, mode, shareTxt){
     navigator.share({title:"JO PAY QR",text:shareTxt}).catch(()=>{});
   }else{
     navigator.clipboard?.writeText(shareTxt);
-    document.getElementById("msg").innerText="📋 JO PAY QR Link Copied! (Screen ka screenshot bhi le sakte hain)";
+    document.getElementById("msg").innerText="📋 JO PAY QR Link Copied!";
   }
 }
 
-// Live QR Scanner
 function openScanner(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Scan & Pay blocked.");
   closeAllTabs();
