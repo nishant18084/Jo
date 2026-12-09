@@ -43,14 +43,12 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 .scratch{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;padding:14px;border-radius:14px;text-align:center;margin-top:10px;cursor:pointer;font-weight:bold;box-shadow:0 0 18px rgba(236,72,153,.4)}
 .red{background:linear-gradient(90deg,#dc2626,#991b1b)}.green{background:linear-gradient(90deg,#16a34a,#15803d)}
 
-/* PhonePe-Style QR Standee Card */
 .pp-standee{background:#fff;color:#0f172a;border-radius:22px;padding:18px 16px;margin:8px auto;max-width:310px;box-shadow:0 12px 30px rgba(0,0,0,.65);border-top:7px solid #5f259f}
 .pp-brand{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:900;font-size:16px;color:#5f259f;letter-spacing:.5px}
 .pp-logo{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#5f259f,#0284c7);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
-.pp-qr-box{position:relative;display:inline-flex;justify-content:center;align-items:center;padding:12px;border:2px solid #e2e8f0;border-radius:16px;margin:12px 0;background:#fff}
+.pp-qr-box{position:relative;display:inline-flex;justify-content:center;align-items:center;padding:12px;border:2px solid #e2e8f0;border-radius:16px;margin:12px 0;background:#fff;min-width:214px;min-height:214px}
 .pp-center-badge{position:absolute;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#5f259f,#0284c7);color:#fff;font-weight:900;font-size:12px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 
-/* PhonePe-Style Fullscreen Camera Scanner */
 #scanModal{position:fixed;inset:0;background:#050811;z-index:9000;display:flex;flex-direction:column;justify-content:space-between;padding:16px}
 .scan-top{display:flex;justify-content:space-between;align-items:center;color:#fff}
 .scan-frame-wrap{position:relative;width:100%;max-width:340px;margin:auto;border-radius:22px;overflow:hidden;border:2px solid #38bdf8;box-shadow:0 0 30px rgba(56,189,248,.3)}
@@ -58,14 +56,12 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 .laser-line{position:absolute;left:8%;width:84%;height:3px;background:linear-gradient(90deg,transparent,#38bdf8,#a855f7,transparent);box-shadow:0 0 12px #38bdf8;animation:laserScan 2.1s infinite ease-in-out;pointer-events:none;z-index:10}
 @keyframes laserScan{0%,100%{top:14%}50%{top:84%}}
 
-/* PhonePe-Style Fullscreen Payment Receipt */
 #receiptModal{position:fixed;inset:0;background:linear-gradient(180deg,#15803d 0%,#064e3b 45%,#090d16 45%);z-index:9500;display:flex;flex-direction:column;align-items:center;padding:24px 16px;overflow-y:auto}
 .rcp-tick{width:74px;height:74px;border-radius:50%;background:#fff;color:#16a34a;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 25px rgba(0,0,0,.35);animation:popTick .45s cubic-bezier(.17,.89,.32,1.28)}
 @keyframes popTick{0%{transform:scale(0)}100%{transform:scale(1)}}
 .rcp-card{background:#0f172a;border:1px solid #334155;border-radius:20px;padding:18px;width:100%;max-width:400px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .rcp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1e293b;font-size:12px}
 
-/* Hello Welcome Animation Screen */
 #hello-screen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .7s ease,transform .7s ease}
 .hello-svg{width:290px;max-width:82vw}
 .hello-text{font-family:"Brush Script MT","Segoe Script",cursive,sans-serif;font-size:88px;fill:transparent;stroke:#38bdf8;stroke-width:2.3;stroke-dasharray:600;stroke-dashoffset:600;stroke-linecap:round;animation:writeHello 2.3s ease-in-out forwards;filter:drop-shadow(0 0 14px rgba(56,189,248,.75))}
@@ -79,7 +75,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 </head>
 <body>
 
-<!-- Hello Animation Overlay -->
 <div id="hello-screen" class="hidden">
   <svg class="hello-svg" viewBox="0 0 300 120">
     <text x="50%" y="65%" text-anchor="middle" dominant-baseline="middle" class="hello-text">hello</text>
@@ -87,7 +82,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
   <p id="hello-sub" style="color:#94a3b8;font-size:13px;letter-spacing:1.5px;margin-top:4px;text-transform:uppercase">WELCOME TO JO PAY</p>
 </div>
 
-<!-- PhonePe-Style Fullscreen QR Scanner -->
 <div id="scanModal" class="hidden">
   <div class="scan-top">
     <button onclick="stopScanner()" style="width:auto;margin:0;padding:8px 14px;background:#1e293b;font-size:13px">✕ Close</button>
@@ -112,7 +106,6 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
   </div>
 </div>
 
-<!-- PhonePe-Style Fullscreen Payment Success Receipt -->
 <div id="receiptModal" class="hidden">
   <div class="rcp-tick">✓</div>
   <h2 style="-webkit-text-fill-color:#fff;color:#fff;margin:12px 0 4px;font-size:20px">Payment Successful</h2>
@@ -129,7 +122,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
     <div class="rcp-row"><span style="color:#94a3b8">Transaction ID</span><b id="rcpTxnId" style="color:#fde047;font-family:monospace">JOP000000</b></div>
-    <div class="rcp-row"><span style="color:#94a3b8">Payment Mode</span><b>JO PAY QR / Card</b></div>
+    <div class="rcp-row"><span style="color:#94a3b8">Payment Mode</span><b>JO PAY Link / QR</b></div>
     <div class="rcp-row" style="border:none"><span style="color:#94a3b8">Note</span><b id="rcpNote">Payment</b></div>
     <div id="rcpVoucherBox" class="hidden" style="background:rgba(245,158,11,.14);border:1px solid #f59e0b;padding:9px;border-radius:10px;margin-top:8px;font-size:11px;color:#fde047;word-break:break-all"></div>
   </div>
@@ -142,6 +135,11 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 
 <div class="card">
   <div id="notice" class="notice">⚡ JO PAY • VERIFIED GMAIL WALLET ⚡</div>
+
+  <div id="incomingPayBanner" class="hidden" style="background:rgba(168,85,247,.18);border:1px solid #a855f7;border-radius:12px;padding:10px;margin-bottom:10px;text-align:center">
+    <b style="color:#e9d5ff;font-size:12px;display:block" id="incPayTxt">🔗 Payment Request Detected!</b>
+    <small style="color:#94a3b8;font-size:11px">Apne Gmail OTP se login karte hi payment screen khul jayegi</small>
+  </div>
 
   <div id="loginBox">
     <h2>JO Pay Login</h2>
@@ -212,18 +210,18 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
-    <!-- PhonePe Style Action Buttons -->
     <div class="act-grid">
-      <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan Any QR</div>
-      <div class="act-btn qr-hi" onclick="openMyQr()"><span>📱</span>My QR</div>
-      <div class="act-btn" onclick="openTab('sendSec')"><span>💸</span>To Card ID</div>
+      <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan QR</div>
+      <div class="act-btn qr-hi" onclick="openMyQr()"><span>📤</span>Send QR</div>
+      <div class="act-btn qr-hi" onclick="openTab('linkSec')"><span>🔗</span>Pay Link</div>
+      <div class="act-btn" onclick="openTab('sendSec')"><span>💸</span>Pay / Link</div>
       <div class="act-btn" onclick="openTab('claimSec')"><span>🎁</span>Claim Pay</div>
       <div class="act-btn" onclick="openTab('pinSec')"><span>🔐</span>PIN & Limit</div>
-      <div class="act-btn" onclick="togFreeze()"><span>❄️</span>Freeze</div>
     </div>
 
     <div style="display:flex;gap:6px;margin-bottom:4px">
-      <button onclick="copyCard()" style="margin:0;padding:8px;font-size:11px;background:#1e293b;border:1px solid #334155">📋 Copy Card ID</button>
+      <button onclick="copyCard()" style="margin:0;padding:8px;font-size:11px;background:#1e293b;border:1px solid #334155">📋 Copy ID</button>
+      <button onclick="togFreeze()" style="margin:0;padding:8px;font-size:11px;background:#1e293b;border:1px solid #334155">❄️ Freeze</button>
       <button onclick="buySkin('neon',50)" style="margin:0;padding:8px;font-size:11px;background:#7e22ce">Neon (50🪙)</button>
       <button onclick="buySkin('gold',200)" style="margin:0;padding:8px;font-size:11px;background:#b45309">Gold (200🪙)</button>
     </div>
@@ -232,7 +230,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       🎁 TAP TO SCRATCH CASHBACK REWARD!
     </div>
 
-    <!-- PhonePe-Style Personal Receive QR Standee -->
+    <!-- Send / Save QR Standee Section -->
     <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#a855f7">
       <div class="pp-standee">
         <div class="pp-brand"><span class="pp-logo">JO</span> JO PAY</div>
@@ -246,23 +244,44 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
         <div style="font-size:10px;color:#64748b;margin-top:3px">Scan & Pay using any JO PAY App</div>
       </div>
       <div style="display:flex;gap:6px;margin-top:8px">
-        <button onclick="downloadMyQr()" style="margin:0;padding:9px;font-size:12px;background:#5f259f">⬇️ Download QR</button>
-        <button onclick="shareMyQr()" style="margin:0;padding:9px;font-size:12px;background:#0284c7">📤 Share ID</button>
-        <button onclick="closeAllTabs()" class="red" style="margin:0;padding:9px;font-size:12px;width:32%">✕</button>
+        <button onclick="exportQrAction('share')" style="margin:0;padding:10px;font-size:12px;background:#16a34a">📤 Send QR</button>
+        <button onclick="exportQrAction('save')" style="margin:0;padding:10px;font-size:12px;background:#5f259f">⬇️ Save QR</button>
+        <button onclick="closeAllTabs()" class="red" style="margin:0;padding:10px;font-size:12px;width:28%">✕</button>
       </div>
     </div>
 
-    <!-- Pay / Send Box (Auto-fills on QR Scan like PhonePe) -->
+    <!-- Create Payment Link Section -->
+    <div id="linkSec" class="box hidden" style="border-color:#38bdf8">
+      <b style="font-size:13px;color:#38bdf8;display:block;margin-bottom:4px">🔗 Create Payment Request Link</b>
+      <small style="color:#94a3b8;font-size:11px;display:block;margin-bottom:6px">Link banakar WhatsApp par bhejein — click karte hi payment khulegi</small>
+      <input id="reqAmt" type="number" placeholder="Amount daalein (Optional, e.g. 500)">
+      <input id="reqNote" placeholder="Kis kaam ke liye? (e.g. Party, Order #12)">
+      <button onclick="createPayLink()" style="background:linear-gradient(90deg,#0284c7,#5f259f)">⚡ GENERATE PAYMENT LINK</button>
+      <div id="genLinkBox" class="hidden" style="margin-top:10px;background:#0f172a;border:1px solid #38bdf8;padding:10px;border-radius:12px">
+        <input id="genLinkOut" readonly style="font-size:11px;color:#fde047;margin:0 0 6px">
+        <div style="display:flex;gap:6px">
+          <button onclick="copyPayLink()" style="margin:0;padding:8px;font-size:12px;background:#1e293b">📋 Copy Link</button>
+          <button onclick="sharePayLink()" class="green" style="margin:0;padding:8px;font-size:12px">📤 Send Link</button>
+        </div>
+      </div>
+    </div>
+
     <div id="sendSec" class="box hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <b style="font-size:12px;color:#38bdf8">💸 Send JO Coins</b>
+        <b style="font-size:12px;color:#38bdf8">💸 Pay via Card, QR or Link</b>
         <span onclick="openScanner()" style="font-size:11px;color:#fde047;cursor:pointer;font-weight:bold">📷 Scan QR</span>
       </div>
+
+      <div style="display:flex;gap:6px;margin-bottom:6px">
+        <input id="pasteLinkInp" placeholder="🔗 Payment Link yahan paste karein..." style="margin:0;padding:9px;font-size:12px">
+        <button onclick="applyPastedLink()" style="width:32%;margin:0;padding:9px;font-size:11px;background:#5f259f">OPEN</button>
+      </div>
+
       <div id="scanBadge" class="hidden" style="display:flex;align-items:center;gap:10px;background:rgba(95,37,159,.28);border:1px solid #a855f7;padding:9px;border-radius:12px;margin-bottom:7px">
         <div id="payRecAv" style="width:36px;height:36px;border-radius:50%;background:#5f259f;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center">U</div>
         <div style="flex:1">
           <div id="payRecName" style="font-size:13px;font-weight:bold;color:#fff">VERIFIED USER</div>
-          <div id="payRecSub" style="font-size:11px;color:#4ade80">● Banking Name Verified</div>
+          <div id="payRecSub" style="font-size:11px;color:#4ade80">● Verified JO PAY Account</div>
         </div>
       </div>
       <input id="toCard" placeholder="Receiver 12-Digit Card (7xxx xxxx xxxx)">
@@ -314,16 +333,35 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 const API="https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
 const DEFAULT_IG="https://www.instagram.com/nishant__official__1";
 const ADMIN_GMAIL="chc216082@gmail.com";
+const APP_BASE_URL="https://nishant18084.github.io/JO-PAY/";
 
-// EmailJS Live Configuration
 const EJS_PUBLIC_KEY="Iae131vFJp6nnO2NV";
 const EJS_SERVICE_ID="service_avgbdwv";
 const EJS_TEMPLATE_ID="template_smpk9zt";
 
-if(window.emailjs){emailjs.init(EJS_PUBLIC_KEY);}
+if(window.emailjs){emailjs.init({publicKey:EJS_PUBLIC_KEY});}
 
 let genOtp="",otpTarget="",otpExp=0,html5Qr=null,torchOn=false,scannedReceiverName="";
+let pendingPayReq=null;
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
+
+(function checkIncomingPayLink(){
+  try{
+    const params=new URLSearchParams(window.location.search);
+    const pCard=(params.get("pay")||"").replace(/\D/g,"");
+    if(pCard.length===12 && pCard.startsWith("7")){
+      pendingPayReq={
+        card:pCard,
+        amt:params.get("amt")||"",
+        name:params.get("name")||"JO PAY USER",
+        note:params.get("note")||""
+      };
+      const banner=document.getElementById("incomingPayBanner");
+      document.getElementById("incPayTxt").innerText=`🔗 Pay ${pendingPayReq.amt?pendingPayReq.amt+" 🪙 ":""}to ${pendingPayReq.name}`;
+      banner.classList.remove("hidden");
+    }
+  }catch(e){}
+})();
 
 function playPayChime(){
   try{
@@ -356,10 +394,14 @@ function playHelloWelcome(userLabel, callback){
 }
 
 function isValidGmail(email){
-  return /^[a-z0-9](\.?[a-z0-9]){4,29}@gmail\.com$/.test(email);
+  return /^[a-z0-9][a-z0-9._]{1,28}[a-z0-9]@gmail\.com$/.test(email) && !email.includes("..");
 }
 
 async function dispatchGmailOtp(email){
+  if(!window.emailjs){
+    document.getElementById("msg").innerText="❌ EmailJS load nahi hua! Internet connection check karein.";
+    return false;
+  }
   genOtp=String(Math.floor(100000+Math.random()*900000));
   otpTarget=email;
   otpExp=Date.now()+900000;
@@ -367,12 +409,16 @@ async function dispatchGmailOtp(email){
   try{
     await emailjs.send(EJS_SERVICE_ID,EJS_TEMPLATE_ID,{
       to_email:email,
+      email:email,
+      user_email:email,
       passcode:genOtp,
+      otp:genOtp,
       time:validTill
     });
     return true;
   }catch(e){
-    document.getElementById("msg").innerText="❌ OTP bhejne mein error aaya! Network check karein.";
+    let errText=(e && (e.text || e.message)) ? (e.text || e.message) : "Check EmailJS To Email = {{to_email}}";
+    document.getElementById("msg").innerText="❌ OTP Error ("+email+"): "+errText;
     return false;
   }
 }
@@ -397,7 +443,7 @@ async function sendLoginOtp(){
   let ok=await dispatchGmailOtp(id);
   if(ok){
     document.getElementById("lOtpSec").classList.remove("hidden");
-    document.getElementById("msg").innerText="📩 6-Digit OTP aapke Gmail par bhej diya gaya hai!";
+    document.getElementById("msg").innerText="📩 6-Digit OTP "+id+" par bhej diya gaya hai!";
   }
 }
 
@@ -441,7 +487,7 @@ function verifyLoginOtp(){
       if(d.status==="success"||localStorage.getItem("jo_reg_"+id)){
         openVerifiedUser(id, displayName);
       }else{
-        document.getElementById("msg").innerText="⚠️ Account registered nahi hai! Pehle Create Wallet karein.";
+        document.getElementById("msg").innerText="⚠️ Account registered nahi hai! Neeche 'New User? Create Gmail Wallet' par tap karein.";
       }
     }).catch(()=>{
       if(localStorage.getItem("jo_reg_"+id)){
@@ -462,7 +508,7 @@ async function sendSignOtp(){
   let ok=await dispatchGmailOtp(email);
   if(ok){
     document.getElementById("sOtpSec").classList.remove("hidden");
-    document.getElementById("msg").innerText="📩 Verification OTP Gmail par bhej diya gaya hai!";
+    document.getElementById("msg").innerText="📩 Verification OTP "+email+" par bhej diya gaya hai!";
   }
 }
 
@@ -539,8 +585,83 @@ function initWallet(uid,name,isMaster){
   }
   generateAccountQr();
   renderWallet();
+
+  if(pendingPayReq){
+    document.getElementById("incomingPayBanner").classList.add("hidden");
+    fillPayForm(pendingPayReq.card, pendingPayReq.name, pendingPayReq.amt, pendingPayReq.note);
+    pendingPayReq=null;
+  }
 }
 
+// Payment Link Generator & Handler
+function getBaseAppUrl(){
+  let loc=window.location.href.split("?")[0].split("#")[0];
+  return loc.startsWith("http")?loc:APP_BASE_URL;
+}
+
+function createPayLink(){
+  let amt=document.getElementById("reqAmt").value.trim();
+  let note=document.getElementById("reqNote").value.trim();
+  let cardKey=curCard.replace(/\s/g,"");
+  let url=`${getBaseAppUrl()}?pay=${cardKey}&name=${encodeURIComponent(uName)}`;
+  if(amt && +amt>0)url+=`&amt=${encodeURIComponent(amt)}`;
+  if(note)url+=`&note=${encodeURIComponent(note)}`;
+  document.getElementById("genLinkOut").value=url;
+  document.getElementById("genLinkBox").classList.remove("hidden");
+  navigator.clipboard?.writeText(url);
+  document.getElementById("msg").innerText="🔗 Payment Link ban gaya aur copy ho gaya!";
+}
+
+function copyPayLink(){
+  let url=document.getElementById("genLinkOut").value;
+  if(!url)return;
+  navigator.clipboard?.writeText(url);
+  document.getElementById("msg").innerText="📋 Payment Link Copied!";
+}
+
+function sharePayLink(){
+  let url=document.getElementById("genLinkOut").value;
+  let amt=document.getElementById("reqAmt").value.trim();
+  if(!url)return;
+  let text=`Pay ${amt?amt+" JO Coins ":""}to ${uName} on JO PAY:\n${url}`;
+  if(navigator.share){navigator.share({title:"JO PAY Payment Link",text:text,url:url}).catch(()=>{});}
+  else{copyPayLink();}
+}
+
+function applyPastedLink(){
+  let raw=document.getElementById("pasteLinkInp").value.trim();
+  if(!raw)return alert("Payment Link paste karein!");
+  try{
+    let qStr=raw.includes("?")?raw.split("?")[1]:raw;
+    let params=new URLSearchParams(qStr);
+    let pCard=(params.get("pay")||"").replace(/\D/g,"");
+    if(pCard.length!==12||!pCard.startsWith("7"))return alert("❌ Galat Payment Link!");
+    fillPayForm(pCard, params.get("name")||"JO PAY USER", params.get("amt")||"", params.get("note")||"");
+    document.getElementById("pasteLinkInp").value="";
+  }catch(e){alert("❌ Invalid Payment Link!");}
+}
+
+function fillPayForm(targetCard12, recName, amt, note){
+  if(targetCard12===curCard.replace(/\s/g,"")){
+    return alert("⚠️ Aap apne hi payment link par pay nahi kar sakte!");
+  }
+  stopScanner();
+  closeAllTabs();
+  scannedReceiverName=recName;
+  document.getElementById("sendSec").classList.remove("hidden");
+  document.getElementById("toCard").value=formatCard12(targetCard12);
+  if(amt)document.getElementById("sendAmt").value=amt;
+  if(note)document.getElementById("sendNote").value=note;
+  document.getElementById("payRecAv").innerText=(recName.charAt(0)||"U").toUpperCase();
+  document.getElementById("payRecName").innerText=recName.toUpperCase();
+  document.getElementById("payRecSub").innerText=`● Verified Card: ${formatCard12(targetCard12)}`;
+  document.getElementById("scanBadge").classList.remove("hidden");
+  document.getElementById("msg").innerText="✅ Receiver details auto-fill ho gayi! PIN daal kar Pay karein.";
+  if(amt)document.getElementById("payPin").focus();
+  else document.getElementById("sendAmt").focus();
+}
+
+// Bulletproof QR Code Generator + APK Save/Send Fix
 function generateAccountQr(){
   const box=document.getElementById("myQrCanvas");
   box.innerHTML="";
@@ -548,6 +669,12 @@ function generateAccountQr(){
   let payload=`JOPAY:${cardKey}:${uName}`;
   if(window.QRCode){
     new QRCode(box,{text:payload,width:190,height:190,colorDark:"#0f172a",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+  }else{
+    let fallbackImg=document.createElement("img");
+    fallbackImg.crossOrigin="anonymous";
+    fallbackImg.width=190;fallbackImg.height=190;
+    fallbackImg.src=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+    box.appendChild(fallbackImg);
   }
 }
 
@@ -558,23 +685,109 @@ function openMyQr(){
   document.getElementById("myQrSec").classList.remove("hidden");
 }
 
-function downloadMyQr(){
-  let img=document.querySelector("#myQrCanvas img");
-  let canvas=document.querySelector("#myQrCanvas canvas");
-  let url=img?img.src:(canvas?canvas.toDataURL("image/png"):"");
-  if(!url)return alert("QR ready nahi hai!");
-  let a=document.createElement("a");
-  a.href=url;
-  a.download=`JOPAY_QR_${curCard.replace(/\s/g,"")}.png`;
-  a.click();
+function renderStandeeCanvas(){
+  return new Promise((resolve)=>{
+    let qrCanvas=document.querySelector("#myQrCanvas canvas");
+    let qrImg=document.querySelector("#myQrCanvas img");
+    let sourceEl=null;
+    if(qrCanvas && qrCanvas.width>0)sourceEl=qrCanvas;
+    else if(qrImg && qrImg.complete && qrImg.naturalWidth>0)sourceEl=qrImg;
+
+    if(!sourceEl){
+      generateAccountQr();
+      setTimeout(()=>{
+        let c2=document.querySelector("#myQrCanvas canvas");
+        let i2=document.querySelector("#myQrCanvas img");
+        resolve(drawStandeeFromElement(c2||i2));
+      },350);
+    }else{
+      resolve(drawStandeeFromElement(sourceEl));
+    }
+  });
 }
 
-function shareMyQr(){
-  let shareTxt=`Pay me on JO PAY!\nName: ${uName}\nCard ID: ${curCard}\nQR Code: JOPAY:${curCard.replace(/\s/g,"")}:${uName}`;
-  if(navigator.share){navigator.share({title:"JO PAY QR",text:shareTxt}).catch(()=>{});}
-  else{navigator.clipboard?.writeText(shareTxt);document.getElementById("msg").innerText="📋 JO PAY ID Copied to Share!";}
+function drawStandeeFromElement(qrEl){
+  let out=document.createElement("canvas");
+  out.width=360;out.height=460;
+  let ctx=out.getContext("2d");
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,360,460);
+  ctx.fillStyle="#5f259f";
+  ctx.fillRect(0,0,360,14);
+  ctx.fillStyle="#5f259f";
+  ctx.font="bold 24px Arial";
+  ctx.textAlign="center";
+  ctx.fillText("JO PAY",180,52);
+  ctx.fillStyle="#64748b";
+  ctx.font="bold 12px Arial";
+  ctx.fillText("ACCEPTED HERE",180,72);
+  ctx.fillStyle="#0f172a";
+  ctx.font="bold 18px Arial";
+  ctx.fillText(uName,180,104);
+  if(qrEl){
+    try{ctx.drawImage(qrEl,75,122,210,210);}catch(e){}
+  }
+  ctx.fillStyle="#5f259f";
+  ctx.beginPath();ctx.arc(180,227,22,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle="#ffffff";ctx.font="bold 13px Arial";ctx.fillText("JO",180,232);
+  ctx.fillStyle="#1e293b";
+  ctx.font="bold 17px monospace";
+  ctx.fillText(curCard,180,375);
+  ctx.fillStyle="#64748b";
+  ctx.font="12px Arial";
+  ctx.fillText("Scan & Pay using JO PAY App",180,405);
+  return out;
 }
 
+async function exportQrAction(mode){
+  let cardKey=curCard.replace(/\s/g,"");
+  let quickLink=`${getBaseAppUrl()}?pay=${cardKey}&name=${encodeURIComponent(uName)}`;
+  let shareTxt=`Pay ${uName} on JO PAY!\nCard ID: ${curCard}\nDirect Pay Link: ${quickLink}`;
+  let outCanvas=await renderStandeeCanvas();
+
+  // Try Native File Share first (Works in Android APK for both Send & Save to Gallery)
+  if(outCanvas && navigator.share){
+    outCanvas.toBlob(async(blob)=>{
+      if(blob){
+        try{
+          let file=new File([blob],`JOPAY_${cardKey}.png`,{type:"image/png"});
+          if(navigator.canShare && navigator.canShare({files:[file]})){
+            await navigator.share({files:[file],title:"JO PAY QR",text:shareTxt});
+            document.getElementById("msg").innerText="✅ QR Image Ready!";
+            return;
+          }
+        }catch(e){}
+      }
+      fallbackQrExport(outCanvas, mode, shareTxt);
+    },"image/png");
+  }else{
+    fallbackQrExport(outCanvas, mode, shareTxt);
+  }
+}
+
+function fallbackQrExport(canvas, mode, shareTxt){
+  if(mode==="save" && canvas){
+    try{
+      let a=document.createElement("a");
+      a.href=canvas.toDataURL("image/png");
+      a.download=`JOPAY_QR_${curCard.replace(/\s/g,"")}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      document.getElementById("msg").innerText="⬇️ QR Saved!";
+      return;
+    }catch(e){}
+  }
+  if(navigator.share){
+    navigator.share({title:"JO PAY QR",text:shareTxt}).catch(()=>{});
+  }else{
+    navigator.clipboard?.writeText(shareTxt);
+    document.getElementById("msg").innerText="📋 JO PAY QR Link Copied! (Screen ka screenshot bhi le sakte hain)";
+  }
+}
+
+// Live QR Scanner
 function openScanner(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Scan & Pay blocked.");
   closeAllTabs();
@@ -623,8 +836,14 @@ function scanQrFile(input){
 
 function handleScannedQr(rawText){
   let txt=(rawText||"").trim();
-  let targetCard="",recName="";
-  if(txt.startsWith("JOPAY:")){
+  let targetCard="",recName="",amt="",note="";
+  if(txt.includes("?pay=")){
+    let params=new URLSearchParams(txt.split("?")[1]);
+    targetCard=(params.get("pay")||"").replace(/\D/g,"");
+    recName=params.get("name")||"JO PAY USER";
+    amt=params.get("amt")||"";
+    note=params.get("note")||"";
+  }else if(txt.startsWith("JOPAY:")){
     let parts=txt.split(":");
     targetCard=(parts[1]||"").replace(/\D/g,"");
     recName=parts[2]||"JO PAY USER";
@@ -636,24 +855,11 @@ function handleScannedQr(rawText){
     alert("⚠️ Yeh valid JO PAY Account QR nahi hai!");
     return;
   }
-  if(targetCard===curCard.replace(/\s/g,"")){
-    alert("⚠️ Aap apne hi account QR par payment nahi bhej sakte!");
-    return;
-  }
-  stopScanner();
-  closeAllTabs();
-  scannedReceiverName=recName;
-  document.getElementById("sendSec").classList.remove("hidden");
-  document.getElementById("toCard").value=formatCard12(targetCard);
-  document.getElementById("payRecAv").innerText=(recName.charAt(0)||"U").toUpperCase();
-  document.getElementById("payRecName").innerText=recName.toUpperCase();
-  document.getElementById("payRecSub").innerText=`● Verified Card: ${formatCard12(targetCard)}`;
-  document.getElementById("scanBadge").classList.remove("hidden");
-  document.getElementById("sendAmt").focus();
+  fillPayForm(targetCard, recName, amt, note);
 }
 
 function closeAllTabs(){
-  ["sendSec","claimSec","pinSec","myQrSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+  ["sendSec","claimSec","pinSec","myQrSec","linkSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
 }
 
 function isFrozen(){return localStorage.getItem("jo_fr")=="frozen"||Boolean(wData.frozen);}
@@ -673,7 +879,7 @@ function sendMoney(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Payment blocked.");
   let to=document.getElementById("toCard").value.trim(),toKey=to.replace(/\s/g,""),myKey=curCard.replace(/\s/g,"");
   let amt=+document.getElementById("sendAmt").value,pin=document.getElementById("payPin").value.trim();
-  let note=document.getElementById("sendNote").value.trim()||"QR / Card Transfer";
+  let note=document.getElementById("sendNote").value.trim()||"QR / Link Transfer";
 
   if(!to.startsWith("7")||toKey.length!=12||toKey===myKey)return alert("7 se shuru hone wala valid 12-Digit Card daalein!");
   if(amt<=0||amt>wData.bal)return alert("Valid Coins amount daalein!");
@@ -704,7 +910,6 @@ function sendMoney(){
   saveWallet();
   renderWallet();
 
-  // Show PhonePe-style Fullscreen Payment Receipt
   let txnId="JOP"+Date.now().toString().slice(-8);
   document.getElementById("rcpTime").innerText=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+" • "+nowTime();
   document.getElementById("rcpAmt").innerText=amt.toLocaleString("en-IN");
