@@ -62,6 +62,9 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 .rcp-card{background:#0f172a;border:1px solid #334155;border-radius:20px;padding:18px;width:100%;max-width:400px;margin-top:18px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
 .rcp-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1e293b;font-size:12px}
 
+/* Live Incoming Payment Toast */
+#liveToast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#16a34a,#0284c7);color:#fff;padding:12px 18px;border-radius:16px;font-size:13px;font-weight:bold;z-index:9800;box-shadow:0 10px 25px rgba(0,0,0,.6);border:1px solid #bbf7d0;text-align:center;max-width:92vw}
+
 #hello-screen{position:fixed;inset:0;background:#000;z-index:9999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .7s ease,transform .7s ease}
 .hello-svg{width:290px;max-width:82vw}
 .hello-text{font-family:"Brush Script MT","Segoe Script",cursive,sans-serif;font-size:88px;fill:transparent;stroke:#38bdf8;stroke-width:2.3;stroke-dasharray:600;stroke-dashoffset:600;stroke-linecap:round;animation:writeHello 2.3s ease-in-out forwards;filter:drop-shadow(0 0 14px rgba(56,189,248,.75))}
@@ -74,6 +77,8 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 </style>
 </head>
 <body>
+
+<div id="liveToast" class="hidden"></div>
 
 <div id="hello-screen" class="hidden">
   <svg class="hello-svg" viewBox="0 0 300 120">
@@ -122,9 +127,8 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
     <div class="rcp-row"><span style="color:#94a3b8">Transaction ID</span><b id="rcpTxnId" style="color:#fde047;font-family:monospace">JOP000000</b></div>
-    <div class="rcp-row"><span style="color:#94a3b8">Payment Mode</span><b>JO PAY Link / QR</b></div>
+    <div class="rcp-row"><span style="color:#94a3b8">Status</span><b style="color:#4ade80">● Instant Direct Transfer</b></div>
     <div class="rcp-row" style="border:none"><span style="color:#94a3b8">Note</span><b id="rcpNote">Payment</b></div>
-    <div id="rcpVoucherBox" class="hidden" style="background:rgba(245,158,11,.14);border:1px solid #f59e0b;padding:9px;border-radius:10px;margin-top:8px;font-size:11px;color:#fde047;word-break:break-all"></div>
   </div>
 
   <div style="display:flex;gap:8px;width:100%;max-width:400px;margin-top:14px">
@@ -168,7 +172,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
   <div id="dash" class="hidden">
     <div class="top-bar">
       <div>
-        <small style="color:#4ade80;font-size:10px;display:block">● GMAIL OTP VERIFIED</small>
+        <small style="color:#4ade80;font-size:10px;display:block">● LIVE INSTANT PAY</small>
         <b id="wTxt" style="font-size:15px;color:#38bdf8">MY WALLET</b>
       </div>
       <div class="p-btn" id="pAvatar" onclick="togProf()">👤</div>
@@ -210,18 +214,19 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
+    <!-- Clean PhonePe-Style 6-Button Grid -->
     <div class="act-grid">
       <div class="act-btn qr-hi" onclick="openScanner()"><span>📷</span>Scan QR</div>
-      <div class="act-btn qr-hi" onclick="openMyQr()"><span>📤</span>Send QR</div>
-      <div class="act-btn qr-hi" onclick="openTab('linkSec')"><span>🔗</span>Pay Link</div>
-      <div class="act-btn" onclick="openTab('sendSec')"><span>💸</span>Pay / Link</div>
-      <div class="act-btn" onclick="openTab('claimSec')"><span>🎁</span>Claim Pay</div>
+      <div class="act-btn qr-hi" onclick="openMyQr()"><span>📤</span>My / Send QR</div>
+      <div class="act-btn qr-hi" onclick="openTab('sendSec')"><span>💸</span>To Card ID</div>
+      <div class="act-btn" onclick="openTab('linkSec')"><span>🔗</span>Pay Link</div>
       <div class="act-btn" onclick="openTab('pinSec')"><span>🔐</span>PIN & Limit</div>
+      <div class="act-btn" onclick="togFreeze()"><span>❄️</span>Freeze</div>
     </div>
 
     <div style="display:flex;gap:6px;margin-bottom:4px">
       <button onclick="copyCard()" style="margin:0;padding:8px;font-size:11px;background:#1e293b;border:1px solid #334155">📋 Copy ID</button>
-      <button onclick="togFreeze()" style="margin:0;padding:8px;font-size:11px;background:#1e293b;border:1px solid #334155">❄️ Freeze</button>
+      <button onclick="syncIncomingPayments(true)" style="margin:0;padding:8px;font-size:11px;background:#1e293b;border:1px solid #334155">🔄 Refresh</button>
       <button onclick="buySkin('neon',50)" style="margin:0;padding:8px;font-size:11px;background:#7e22ce">Neon (50🪙)</button>
       <button onclick="buySkin('gold',200)" style="margin:0;padding:8px;font-size:11px;background:#b45309">Gold (200🪙)</button>
     </div>
@@ -230,6 +235,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       🎁 TAP TO SCRATCH CASHBACK REWARD!
     </div>
 
+    <!-- Personal QR Standee Section -->
     <div id="myQrSec" class="box hidden" style="text-align:center;border-color:#a855f7">
       <div class="pp-standee">
         <div class="pp-brand"><span class="pp-logo">JO</span> JO PAY</div>
@@ -240,7 +246,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
           <div class="pp-center-badge">JO</div>
         </div>
         <div style="font-family:monospace;font-size:13px;font-weight:bold;color:#334155" id="qrOwnerCard">7700 5249 1711</div>
-        <div style="font-size:10px;color:#64748b;margin-top:3px">Scan & Pay using Phone Camera or JO PAY App</div>
+        <div style="font-size:10px;color:#64748b;margin-top:3px">Scan & Pay directly — Instant Auto Credit</div>
       </div>
       <div style="display:flex;gap:6px;margin-top:8px">
         <button onclick="exportQrAction('share')" style="margin:0;padding:10px;font-size:12px;background:#16a34a">📤 Send QR</button>
@@ -249,9 +255,10 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
+    <!-- Payment Request Link Section -->
     <div id="linkSec" class="box hidden" style="border-color:#38bdf8">
       <b style="font-size:13px;color:#38bdf8;display:block;margin-bottom:4px">🔗 Create Payment Request Link</b>
-      <small style="color:#94a3b8;font-size:11px;display:block;margin-bottom:6px">Link banakar WhatsApp par bhejein — click karte hi payment khulegi</small>
+      <small style="color:#94a3b8;font-size:11px;display:block;margin-bottom:6px">Link banakar bhejein — click karte hi direct payment khulegi</small>
       <input id="reqAmt" type="number" placeholder="Amount daalein (Optional, e.g. 500)">
       <input id="reqNote" placeholder="Kis kaam ke liye? (e.g. Party, Order #12)">
       <button onclick="createPayLink()" style="background:linear-gradient(90deg,#0284c7,#5f259f)">⚡ GENERATE PAYMENT LINK</button>
@@ -264,15 +271,11 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
       </div>
     </div>
 
+    <!-- Direct Send Money Section -->
     <div id="sendSec" class="box hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <b style="font-size:12px;color:#38bdf8">💸 Pay via Card, QR or Link</b>
+        <b style="font-size:12px;color:#38bdf8">💸 Direct Instant Pay</b>
         <span onclick="openScanner()" style="font-size:11px;color:#fde047;cursor:pointer;font-weight:bold">📷 Scan QR</span>
-      </div>
-
-      <div style="display:flex;gap:6px;margin-bottom:6px">
-        <input id="pasteLinkInp" placeholder="🔗 Payment Link yahan paste karein..." style="margin:0;padding:9px;font-size:12px">
-        <button onclick="applyPastedLink()" style="width:32%;margin:0;padding:9px;font-size:11px;background:#5f259f">OPEN</button>
       </div>
 
       <div id="scanBadge" class="hidden" style="display:flex;align-items:center;gap:10px;background:rgba(95,37,159,.28);border:1px solid #a855f7;padding:9px;border-radius:12px;margin-bottom:7px">
@@ -282,18 +285,11 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
           <div id="payRecSub" style="font-size:11px;color:#4ade80">● Verified JO PAY Account</div>
         </div>
       </div>
-      <input id="toCard" placeholder="Receiver 12-Digit Card (7xxx xxxx xxxx)">
+      <input id="toCard" oninput="lookupReceiverName()" placeholder="Receiver 12-Digit Card (7xxx xxxx xxxx)">
       <input id="sendAmt" type="number" placeholder="Enter Amount (🪙)" style="font-size:16px;font-weight:bold">
       <input id="sendNote" placeholder="Add a message (Optional)">
       <input id="payPin" type="password" maxlength="4" placeholder="Enter 4-Digit Wallet PIN (Default: 1234)">
-      <button onclick="sendMoney()" class="green" style="padding:11px;font-size:14px">PROCEED TO PAY</button>
-      <div id="txCode" style="font-size:11px;color:#fde047;margin-top:6px;word-break:break-all"></div>
-    </div>
-
-    <div id="claimSec" class="box hidden">
-      <b style="font-size:12px;color:#c084fc">🎁 Claim Received Payment Code</b>
-      <input id="claimInp" placeholder="Paste JO-PAY-... code here">
-      <button onclick="claimMoney()" style="padding:8px;background:#7c3aed">CLAIM TO WALLET</button>
+      <button id="payNowBtn" onclick="sendMoney()" class="green" style="padding:11px;font-size:14px">PROCEED TO PAY</button>
     </div>
 
     <div id="pinSec" class="box hidden">
@@ -307,7 +303,7 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
     <div class="box">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <b style="font-size:12px;color:#38bdf8">📜 HISTORY / PASSBOOK</b>
-        <small style="color:#94a3b8;font-size:10px">TRANSACTIONS</small>
+        <small style="color:#4ade80;font-size:10px">● AUTO SYNCED</small>
       </div>
       <div id="txList" class="tx-list"></div>
     </div>
@@ -329,10 +325,12 @@ button{width:100%;padding:11px;margin-top:7px;border-radius:11px;border:none;bac
 
 <script>
 const API="https://script.google.com/macros/s/AKfycbwAVQaW0hUBZSQLmbjb44f3sRofBGnm5g83DHxHwVZSnyEVuSxGDqgLdnnsyfBx7sInsA/exec";
+const FB_DB="https://jo-pay-e1c06-default-rtdb.asia-southeast1.firebasedatabase.app";
 const DEFAULT_IG="https://www.instagram.com/nishant__official__1";
 const ADMIN_GMAIL="chc216082@gmail.com";
 const APP_BASE_URL="https://nishant18084.github.io/JO-PAY/";
 
+// EmailJS Live Configuration
 const EJS_PUBLIC_KEY="Iae131vFJp6nnO2NV";
 const EJS_SERVICE_ID="service_avgbdwv";
 const EJS_TEMPLATE_ID="template_smpk9zt";
@@ -340,7 +338,7 @@ const EJS_TEMPLATE_ID="template_smpk9zt";
 if(window.emailjs){emailjs.init({publicKey:EJS_PUBLIC_KEY});}
 
 let genOtp="",otpTarget="",otpExp=0,html5Qr=null,torchOn=false,scannedReceiverName="";
-let pendingPayReq=null;
+let pendingPayReq=null,syncTimer=null,isSyncing=false;
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
 
 (function checkIncomingPayLink(){
@@ -360,6 +358,13 @@ let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",froze
     }
   }catch(e){}
 })();
+
+function showLiveToast(text){
+  const t=document.getElementById("liveToast");
+  t.innerText=text;
+  t.classList.remove("hidden");
+  setTimeout(()=>t.classList.add("hidden"),4500);
+}
 
 function playPayChime(){
   try{
@@ -558,7 +563,65 @@ function formatCard12(raw12){
 function nowTime(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function saveWallet(){if(uKey)localStorage.setItem("jo_w_"+uKey,JSON.stringify(wData));}
 
-function initWallet(uid,name,isMaster){
+// Register User Profile in Firebase Cloud Directory so any device can verify name & send instant funds
+async function registerCloudDirectory(cardKey, name){
+  try{
+    await fetch(`${FB_DB}/users/${cardKey}.json`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({name:name,card:cardKey,updated:Date.now()})
+    });
+  }catch(e){}
+}
+
+// Auto-Sync Incoming Payments from Firebase Realtime Database (PhonePe-style Instant Credit)
+async function syncIncomingPayments(manual){
+  if(!curCard || isSyncing)return;
+  isSyncing=true;
+  let cardKey=curCard.replace(/\s/g,"");
+  try{
+    let res=await fetch(`${FB_DB}/inbox/${cardKey}.json`);
+    let data=await res.json();
+    if(data && typeof data==="object"){
+      let addedTotal=0,lastSender="";
+      for(const [txId, tx] of Object.entries(data)){
+        if(!tx || !tx.amt)continue;
+        let amt=Number(tx.amt);
+        if(amt>0){
+          wData.bal=Number(wData.bal||0)+amt;
+          wData.tx.unshift({
+            t:"Received from "+(tx.fromName||"JO PAY USER"),
+            n:tx.note||"Instant QR / Card Pay",
+            a:amt,
+            s:"+",
+            d:tx.time||nowTime()
+          });
+          addedTotal+=amt;
+          lastSender=tx.fromName||"JO PAY USER";
+        }
+        // Delete claimed inbox entry from cloud after crediting locally
+        await fetch(`${FB_DB}/inbox/${cardKey}/${txId}.json`,{method:"DELETE"});
+      }
+      if(addedTotal>0){
+        wData.tx=wData.tx.slice(0,30);
+        saveWallet();
+        renderWallet();
+        playPayChime();
+        showLiveToast(`💰 Received +${addedTotal.toLocaleString("en-IN")} 🪙 from ${lastSender}!`);
+      }else if(manual){
+        document.getElementById("msg").innerText="✅ Wallet Up to Date!";
+      }
+    }else if(manual){
+      document.getElementById("msg").innerText="✅ Wallet Up to Date!";
+    }
+  }catch(e){
+    if(manual)document.getElementById("msg").innerText="⚠️ Sync network check karein!";
+  }finally{
+    isSyncing=false;
+  }
+}
+
+async function initWallet(uid,name,isMaster){
   uKey=uid.toLowerCase();uName=name.toUpperCase();
   curCard=makeCardFor(uKey);
   let cardKey=curCard.replace(/\s/g,"");
@@ -584,10 +647,34 @@ function initWallet(uid,name,isMaster){
   generateAccountQr();
   renderWallet();
 
+  // Register in cloud directory & start live 3-second incoming payment sync
+  registerCloudDirectory(cardKey, uName);
+  await syncIncomingPayments(false);
+  if(syncTimer)clearInterval(syncTimer);
+  syncTimer=setInterval(()=>syncIncomingPayments(false),3000);
+
   if(pendingPayReq){
     document.getElementById("incomingPayBanner").classList.add("hidden");
     fillPayForm(pendingPayReq.card, pendingPayReq.name, pendingPayReq.amt, pendingPayReq.note);
     pendingPayReq=null;
+  }
+}
+
+// Auto-lookup Receiver Name from Firebase when typing 12-digit Card ID
+async function lookupReceiverName(){
+  let raw=document.getElementById("toCard").value.replace(/\D/g,"");
+  if(raw.length===12 && raw.startsWith("7") && raw!==curCard.replace(/\s/g,"")){
+    try{
+      let res=await fetch(`${FB_DB}/users/${raw}.json`);
+      let u=await res.json();
+      if(u && u.name){
+        scannedReceiverName=u.name;
+        document.getElementById("payRecAv").innerText=u.name.charAt(0).toUpperCase();
+        document.getElementById("payRecName").innerText=u.name.toUpperCase();
+        document.getElementById("payRecSub").innerText=`● Verified Cloud Account: ${formatCard12(raw)}`;
+        document.getElementById("scanBadge").classList.remove("hidden");
+      }
+    }catch(e){}
   }
 }
 
@@ -625,22 +712,9 @@ function sharePayLink(){
   else{copyPayLink();}
 }
 
-function applyPastedLink(){
-  let raw=document.getElementById("pasteLinkInp").value.trim();
-  if(!raw)return alert("Payment Link paste karein!");
-  try{
-    let qStr=raw.includes("?")?raw.split("?")[1]:raw;
-    let params=new URLSearchParams(qStr);
-    let pCard=(params.get("pay")||"").replace(/\D/g,"");
-    if(pCard.length!==12||!pCard.startsWith("7"))return alert("❌ Galat Payment Link!");
-    fillPayForm(pCard, params.get("name")||"JO PAY USER", params.get("amt")||"", params.get("note")||"");
-    document.getElementById("pasteLinkInp").value="";
-  }catch(e){alert("❌ Invalid Payment Link!");}
-}
-
 function fillPayForm(targetCard12, recName, amt, note){
   if(targetCard12===curCard.replace(/\s/g,"")){
-    return alert("⚠️ Aap apne hi payment link par pay nahi kar sakte!");
+    return alert("⚠️ Aap apne hi account par pay nahi kar sakte!");
   }
   stopScanner();
   closeAllTabs();
@@ -653,12 +727,11 @@ function fillPayForm(targetCard12, recName, amt, note){
   document.getElementById("payRecName").innerText=recName.toUpperCase();
   document.getElementById("payRecSub").innerText=`● Verified Card: ${formatCard12(targetCard12)}`;
   document.getElementById("scanBadge").classList.remove("hidden");
-  document.getElementById("msg").innerText="✅ Receiver details auto-fill ho gayi! PIN daal kar Pay karein.";
+  lookupReceiverName();
   if(amt)document.getElementById("payPin").focus();
   else document.getElementById("sendAmt").focus();
 }
 
-// Universal URL QR Generator (Works with Google Lens, Phone Camera, AND JO PAY Scanner)
 function generateAccountQr(){
   const box=document.getElementById("myQrCanvas");
   box.innerHTML="";
@@ -733,7 +806,7 @@ function drawStandeeFromElement(qrEl){
   ctx.fillText(curCard,180,375);
   ctx.fillStyle="#64748b";
   ctx.font="12px Arial";
-  ctx.fillText("Scan & Pay using Phone Camera or JO PAY",180,405);
+  ctx.fillText("Scan & Pay directly using JO PAY",180,405);
   return out;
 }
 
@@ -854,7 +927,7 @@ function handleScannedQr(rawText){
 }
 
 function closeAllTabs(){
-  ["sendSec","claimSec","pinSec","myQrSec","linkSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+  ["sendSec","pinSec","myQrSec","linkSec"].forEach(s=>document.getElementById(s).classList.add("hidden"));
 }
 
 function isFrozen(){return localStorage.getItem("jo_fr")=="frozen"||Boolean(wData.frozen);}
@@ -870,61 +943,70 @@ function renderWallet(){
   document.getElementById("txList").innerHTML=wData.tx.length?wData.tx.map(x=>`<div class="tx-item"><div><b>${x.t}</b><br><small style="color:#94a3b8">${x.n} • ${x.d}</small></div><b style="color:${x.s=='+'?'#4ade80':'#f87171'}">${x.s}${x.a} 🪙</b></div>`).join(""):"<p style='text-align:center;color:#64748b;font-size:12px'>No transactions yet</p>";
 }
 
-function sendMoney(){
+// Direct Automatic Cross-Device Payment via Firebase Realtime Database
+async function sendMoney(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Payment blocked.");
   let to=document.getElementById("toCard").value.trim(),toKey=to.replace(/\s/g,""),myKey=curCard.replace(/\s/g,"");
   let amt=+document.getElementById("sendAmt").value,pin=document.getElementById("payPin").value.trim();
-  let note=document.getElementById("sendNote").value.trim()||"QR / Link Transfer";
+  let note=document.getElementById("sendNote").value.trim()||"JO PAY Instant Transfer";
 
   if(!to.startsWith("7")||toKey.length!=12||toKey===myKey)return alert("7 se shuru hone wala valid 12-Digit Card daalein!");
   if(amt<=0||amt>wData.bal)return alert("Valid Coins amount daalein!");
   if(amt>(wData.lim||5000))return alert(`⚠️ Single Payment Limit ${wData.lim||5000} 🪙 se zyada hai!`);
   if(pin!==String(wData.pin||"1234"))return alert("❌ Galat 4-Digit PIN!");
 
-  let sameOwner=localStorage.getItem("jo_owner_"+toKey);
-  let recDisplayName=scannedReceiverName||("Card •••• "+to.slice(-4));
-  let voucherMsg="";
-
-  wData.bal=Number(wData.bal)-amt;
-
-  if(sameOwner && localStorage.getItem("jo_w_"+sameOwner)){
-    let rec=JSON.parse(localStorage.getItem("jo_w_"+sameOwner));
-    recDisplayName=rec.name||recDisplayName;
-    rec.bal=Number(rec.bal||0)+amt;if(!rec.tx)rec.tx=[];
-    rec.tx.unshift({t:"Received from "+uName,n:note,a:amt,s:"+",d:nowTime()});
-    rec.tx=rec.tx.slice(0,25);
-    localStorage.setItem("jo_w_"+sameOwner,JSON.stringify(rec));
-  }else{
-    let code="JO-PAY-"+btoa(toKey+":"+amt+":"+Date.now());
-    navigator.clipboard?.writeText(code);
-    voucherMsg=`🎁 Cross-Device Claim Code (Copied): <b>${code}</b>`;
-  }
-
-  wData.tx.unshift({t:"Paid to "+recDisplayName,n:note,a:amt,s:"-",d:nowTime()});
-  wData.tx=wData.tx.slice(0,25);
-  saveWallet();
-  renderWallet();
+  const btn=document.getElementById("payNowBtn");
+  btn.disabled=true;
+  btn.innerText="SENDING INSTANTLY...";
 
   let txnId="JOP"+Date.now().toString().slice(-8);
-  document.getElementById("rcpTime").innerText=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+" • "+nowTime();
-  document.getElementById("rcpAmt").innerText=amt.toLocaleString("en-IN");
-  document.getElementById("rcpAvatar").innerText=(recDisplayName.charAt(0)||"U").toUpperCase();
-  document.getElementById("rcpToName").innerText=recDisplayName;
-  document.getElementById("rcpToCard").innerText=formatCard12(toKey);
-  document.getElementById("rcpTxnId").innerText=txnId;
-  document.getElementById("rcpNote").innerText=note;
+  let recDisplayName=scannedReceiverName||("Card •••• "+to.slice(-4));
 
-  const vBox=document.getElementById("rcpVoucherBox");
-  if(voucherMsg){vBox.innerHTML=voucherMsg;vBox.classList.remove("hidden");}
-  else{vBox.classList.add("hidden");}
+  try{
+    // Push directly into receiver's Firebase inbox for automatic credit on any phone
+    let pushRes=await fetch(`${FB_DB}/inbox/${toKey}/${txnId}.json`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        fromCard:myKey,
+        fromName:uName,
+        amt:amt,
+        note:note,
+        time:nowTime(),
+        ts:Date.now()
+      })
+    });
+    if(!pushRes.ok)throw new Error("Cloud transfer failed");
 
-  playPayChime();
-  document.getElementById("receiptModal").classList.remove("hidden");
+    // Deduct from sender & save passbook
+    wData.bal=Number(wData.bal)-amt;
+    wData.tx.unshift({t:"Paid to "+recDisplayName,n:note,a:amt,s:"-",d:nowTime()});
+    wData.tx=wData.tx.slice(0,30);
+    saveWallet();
+    renderWallet();
 
-  document.getElementById("sendAmt").value="";document.getElementById("sendNote").value="";document.getElementById("payPin").value="";
-  pendingCashback=Math.floor(5+Math.random()*20);
-  document.getElementById("scratchBox").classList.remove("hidden");
-  document.getElementById("scratchBox").innerText="🎁 TAP TO SCRATCH CASHBACK REWARD!";
+    // Show PhonePe-Style Fullscreen Receipt
+    document.getElementById("rcpTime").innerText=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})+" • "+nowTime();
+    document.getElementById("rcpAmt").innerText=amt.toLocaleString("en-IN");
+    document.getElementById("rcpAvatar").innerText=(recDisplayName.charAt(0)||"U").toUpperCase();
+    document.getElementById("rcpToName").innerText=recDisplayName;
+    document.getElementById("rcpToCard").innerText=formatCard12(toKey);
+    document.getElementById("rcpTxnId").innerText=txnId;
+    document.getElementById("rcpNote").innerText=note;
+
+    playPayChime();
+    document.getElementById("receiptModal").classList.remove("hidden");
+
+    document.getElementById("sendAmt").value="";document.getElementById("sendNote").value="";document.getElementById("payPin").value="";
+    pendingCashback=Math.floor(5+Math.random()*20);
+    document.getElementById("scratchBox").classList.remove("hidden");
+    document.getElementById("scratchBox").innerText="🎁 TAP TO SCRATCH CASHBACK REWARD!";
+  }catch(e){
+    alert("❌ Payment fail ho gayi! Internet ya Firebase Realtime Database Rules (test mode) check karein.");
+  }finally{
+    btn.disabled=false;
+    btn.innerText="PROCEED TO PAY";
+  }
 }
 
 function closeReceipt(payAgain){
@@ -936,23 +1018,6 @@ function closeReceipt(payAgain){
   }else{
     document.getElementById("sendAmt").focus();
   }
-}
-
-function claimMoney(){
-  let raw=document.getElementById("claimInp").value.trim();
-  if(!raw.startsWith("JO-PAY-"))return alert("Valid JO-PAY code daalein!");
-  if(localStorage.getItem("jo_used_"+raw))return alert("Yeh code pehle hi claim ho chuka hai!");
-  try{
-    let parts=atob(raw.replace("JO-PAY-","")).split(":");
-    let targetCard=parts[0],amt=+parts[1];
-    if(targetCard!==curCard.replace(/\s/g,""))return alert("Yeh payment code aapke 12-digit card ke liye nahi hai!");
-    localStorage.setItem("jo_used_"+raw,"1");
-    wData.bal=Number(wData.bal)+amt;
-    wData.tx.unshift({t:"Payment Claimed",n:"JO-PAY Voucher",a:amt,s:"+",d:nowTime()});
-    saveWallet();renderWallet();
-    document.getElementById("claimInp").value="";
-    document.getElementById("msg").innerText=`🎉 +${amt} 🪙 aapke wallet mein add ho gaye!`;
-  }catch(e){alert("Invalid Code!");}
 }
 
 function scratchWin(){
@@ -1005,7 +1070,13 @@ function giveBonus(){
 }
 
 function togProf(){document.getElementById("pMenu").classList.toggle("hidden");}
-function doLogout(){stopScanner();document.getElementById("pMenu").classList.add("hidden");document.getElementById("lOtpSec").classList.add("hidden");showBox("loginBox");}
+function doLogout(){
+  stopScanner();
+  if(syncTimer)clearInterval(syncTimer);
+  document.getElementById("pMenu").classList.add("hidden");
+  document.getElementById("lOtpSec").classList.add("hidden");
+  showBox("loginBox");
+}
 function openTab(id){
   stopScanner();
   let wasHidden=document.getElementById(id).classList.contains("hidden");
