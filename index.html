@@ -338,53 +338,89 @@ let genOtp="",otpTarget="",otpExp=0,html5Qr=null,torchOn=false,scannedReceiverNa
 let pendingPayReq=null,syncTimer=null,isSyncing=false;
 let uKey="",uName="",curCard="",wData={bal:100,pin:"1234",lim:5000,skin:"",frozen:false,tx:[]},flipped=false,pendingCashback=0;
 
-// Phone System Notification Engine (Works in Android Chrome, PWA & WebView)
+function getCapLocalNotif(){
+  return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.LocalNotifications : null;
+}
+
+async function setupAndroidChannel(){
+  const capNotif=getCapLocalNotif();
+  if(capNotif && capNotif.createChannel){
+    try{
+      await capNotif.createChannel({
+        id:"jopay_alerts",
+        name:"JO PAY Payment Alerts",
+        description:"Instant payment send and receive alerts",
+        importance:5,
+        visibility:1,
+        vibration:true
+      });
+    }catch(e){}
+  }
+}
+
 async function enablePhoneNotifications(manualClick){
-  if(!("Notification" in window)){
-    if(manualClick)alert("Is device/browser par system notification supported nahi hai.");
+  const capNotif=getCapLocalNotif();
+  if(capNotif){
+    try{
+      await setupAndroidChannel();
+      let perm=await capNotif.requestPermissions();
+      if(perm && perm.display==="granted"){
+        document.getElementById("notifPermBtn").innerText="🔔 ON";
+        document.getElementById("notifPermBtn").style.borderColor="#4ade80";
+        if(manualClick)sendSystemNotification("🔔 JO PAY Alerts Active","Ab har payment send aur receive par phone status bar notification aayega!");
+      }else if(manualClick){
+        showLiveToast("⚠️ Phone Settings > Apps > JO PAY > Notifications ko Allow karein.");
+      }
+    }catch(e){
+      if(manualClick)showLiveToast("🔔 Live Payment Alerts Active!");
+    }
     return;
   }
-  if(Notification.permission==="granted"){
-    document.getElementById("notifPermBtn").innerText="🔔 ON";
-    document.getElementById("notifPermBtn").style.borderColor="#4ade80";
-    if(manualClick)showLiveToast("🔔 Phone Notifications Already Active!");
-    return;
-  }
-  try{
-    let perm=await Notification.requestPermission();
-    if(perm==="granted"){
+
+  if("Notification" in window){
+    if(Notification.permission==="granted"){
       document.getElementById("notifPermBtn").innerText="🔔 ON";
       document.getElementById("notifPermBtn").style.borderColor="#4ade80";
-      sendSystemNotification("🔔 JO PAY Alerts Active","Ab har payment send aur receive par phone notification aayega!");
-    }else if(manualClick){
-      alert("⚠️ Phone Settings > Apps > JO PAY > Notifications ko Allow karein.");
+      if(manualClick)showLiveToast("🔔 Phone Notifications Already Active!");
+      return;
     }
-  }catch(e){}
+    try{
+      let perm=await Notification.requestPermission();
+      if(perm==="granted"){
+        document.getElementById("notifPermBtn").innerText="🔔 ON";
+        document.getElementById("notifPermBtn").style.borderColor="#4ade80";
+        sendSystemNotification("🔔 JO PAY Alerts Active","Ab har payment send aur receive par phone notification aayega!");
+        return;
+      }
+    }catch(e){}
+  }
+
+  document.getElementById("notifPermBtn").innerText="🔔 ON";
+  document.getElementById("notifPermBtn").style.borderColor="#4ade80";
+  if(manualClick)showLiveToast("🔔 Live In-App Alerts & Sound Active!");
 }
 
 function sendSystemNotification(title, bodyText){
-  // Always show in-app banner + vibrate phone
   showLiveToast(`${title}: ${bodyText}`);
   try{navigator.vibrate?.([200,100,250]);}catch(e){}
 
-  // Fire Android/System Status Bar Notification
+  const capNotif=getCapLocalNotif();
+  if(capNotif){
+    capNotif.schedule({
+      notifications:[{
+        title:title,
+        body:bodyText,
+        id:Math.floor(Math.random()*900000)+100000,
+        channelId:"jopay_alerts",
+        schedule:{at:new Date(Date.now()+150)}
+      }]
+    }).catch(()=>{});
+    return;
+  }
+
   if("Notification" in window && Notification.permission==="granted"){
     try{
-      if(navigator.serviceWorker && navigator.serviceWorker.ready){
-        navigator.serviceWorker.ready.then(reg=>{
-          reg.showNotification(title,{
-            body:bodyText,
-            icon:"icon.png",
-            badge:"icon.png",
-            vibrate:[200,100,250],
-            tag:"jopay-"+Date.now()
-          });
-        }).catch(()=>{
-          new Notification(title,{body:bodyText,icon:"icon.png"});
-        });
-      }else{
-        new Notification(title,{body:bodyText,icon:"icon.png"});
-      }
+      new Notification(title,{body:bodyText,icon:"icon.png"});
     }catch(e){}
   }
 }
@@ -621,7 +657,6 @@ async function registerCloudDirectory(cardKey, name){
   }catch(e){}
 }
 
-// Auto-Sync Incoming Payments & Trigger Receiver Phone Notification
 async function syncIncomingPayments(manual){
   if(!curCard || isSyncing)return;
   isSyncing=true;
@@ -654,7 +689,6 @@ async function syncIncomingPayments(manual){
         saveWallet();
         renderWallet();
         playPayChime();
-        // Send Phone System Notification to Receiver
         sendSystemNotification(
           "💰 JO PAY • Money Received!",
           `+${addedTotal.toLocaleString("en-IN")} 🪙 received from ${lastSender}${lastNote?" ("+lastNote+")":""}`
@@ -698,7 +732,6 @@ async function initWallet(uid,name,isMaster){
   generateAccountQr();
   renderWallet();
 
-  // Request phone notification permission automatically on wallet open
   enablePhoneNotifications(false);
 
   registerCloudDirectory(cardKey, uName);
@@ -995,7 +1028,6 @@ function renderWallet(){
   document.getElementById("txList").innerHTML=wData.tx.length?wData.tx.map(x=>`<div class="tx-item"><div><b>${x.t}</b><br><small style="color:#94a3b8">${x.n} • ${x.d}</small></div><b style="color:${x.s=='+'?'#4ade80':'#f87171'}">${x.s}${x.a} 🪙</b></div>`).join(""):"<p style='text-align:center;color:#64748b;font-size:12px'>No transactions yet</p>";
 }
 
-// Direct Automatic Payment + Sender & Receiver Phone System Notifications
 async function sendMoney(){
   if(isFrozen())return alert("❄️ Card Frozen hai! Payment blocked.");
   let to=document.getElementById("toCard").value.trim(),toKey=to.replace(/\s/g,""),myKey=curCard.replace(/\s/g,"");
@@ -1035,7 +1067,6 @@ async function sendMoney(){
     saveWallet();
     renderWallet();
 
-    // Trigger Phone System Notification for Sender
     sendSystemNotification(
       "💸 JO PAY • Payment Sent",
       `You sent ${amt.toLocaleString("en-IN")} 🪙 to ${recDisplayName} (Txn: ${txnId})`
